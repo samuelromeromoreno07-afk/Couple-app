@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
@@ -25,6 +26,7 @@ export default function Widgets() {
   const [style, setStyle] = useState<WidgetStyle>('ilustrado');
 
   const lastNote = [...state.notes].reverse().find((n) => n.by === partner);
+  const lastPhoto = [...state.photos].reverse().find((p) => p.by === partner);
   const dist = distanceStatus(state.distance, me, partner);
   const myMood = state.moods[today]?.[me];
   const theirMood = partner ? state.moods[today]?.[partner] : undefined;
@@ -97,10 +99,14 @@ export default function Widgets() {
           <WText small>{dist.kind === 'km' ? 'km' : dist.kind === 'paused' ? t.distance.paused : ''}</WText>
         </W>
         <W widgetStyle={style} name={t.widgets.names.foto}>
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 40 }}>📷</Text>
-          </View>
-          <WText small>{t.widgets.noPhoto}</WText>
+          {lastPhoto ? (
+            <Image source={{ uri: lastPhoto.uri }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" />
+          ) : (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 40 }}>📷</Text>
+            </View>
+          )}
+          <WText small>{lastPhoto ? lastPhoto.caption || partnerName : t.widgets.noPhoto}</WText>
         </W>
       </View>
 

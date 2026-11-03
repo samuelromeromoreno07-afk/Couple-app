@@ -41,6 +41,7 @@ type AppState = {
   themePref: 'system' | 'light' | 'dark';
   draft: Draft;
   hatchSeen: boolean;
+  remindersOn: boolean;
   /** Último seq que ya se ha mostrado como aviso dentro de la app. */
   seenSeq: number;
 
@@ -49,6 +50,7 @@ type AppState = {
   setTheme(t: AppState['themePref']): void;
   setPremium(p: boolean): void;
   markHatchSeen(): void;
+  setReminders(on: boolean): void;
   markSeen(seq: number): void;
   createCouple(): Promise<void>;
   joinCouple(code: string): Promise<void>;
@@ -90,6 +92,7 @@ export const useApp = create<AppState>()(
         themePref: 'system',
         draft: emptyDraft,
         hatchSeen: false,
+        remindersOn: false,
         seenSeq: 0,
 
         setDraft: (d) => set({ draft: { ...get().draft, ...d } }),
@@ -97,6 +100,7 @@ export const useApp = create<AppState>()(
         setTheme: (themePref) => set({ themePref }),
         setPremium: (premium) => set({ premium }),
         markHatchSeen: () => set({ hatchSeen: true }),
+        setReminders: (remindersOn) => set({ remindersOn }),
         markSeen: (seq) => set({ seenSeq: Math.max(get().seenSeq, seq) }),
 
         async createCouple() {

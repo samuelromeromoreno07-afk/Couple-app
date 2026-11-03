@@ -33,6 +33,31 @@ export type ListId = 'planes' | 'viajes' | 'pelis' | 'compra';
 
 export type AccessorySlot = 'cabeza' | 'cara' | 'cuello';
 
+export type GiftTemplate = 'carta' | 'album' | 'tarta' | 'rasca' | 'mapa' | 'vales';
+
+/** Contenido de cada plantilla de regalo. */
+export type GiftData =
+  | { template: 'carta'; to: string; body: string }
+  | { template: 'album'; title: string; song: string; pages: { photo?: string; caption: string }[] }
+  | { template: 'tarta'; occasion: string; message: string; candles: number }
+  | { template: 'rasca'; prize: string; message: string }
+  | { template: 'mapa'; title: string; places: { name: string; note: string }[] }
+  | { template: 'vales'; title: string; coupons: string[] };
+
+export type Gift = {
+  id: string;
+  by: UserId;
+  at: string;
+  data: GiftData;
+  openedAt: string | null;
+  /** Índices de vales ya canjeados. */
+  redeemed: number[];
+};
+
+export type Photo = { id: string; by: UserId; at: string; uri: string; caption: string };
+
+export type Memory = { id: string; by: UserId; at: string; title: string; date: DayKey; text: string; photo?: string };
+
 type Base = {
   /** UUID generado en el cliente; sirve para deduplicar envíos optimistas. */
   id: string;
@@ -62,6 +87,13 @@ export type EventPayload =
   | { type: 'list_add'; listId: ListId; itemId: string; text: string }
   | { type: 'list_toggle'; itemId: string; done: boolean }
   | { type: 'list_remove'; itemId: string }
+  | { type: 'gift_send'; giftId: string; data: GiftData }
+  | { type: 'gift_open'; giftId: string }
+  | { type: 'voucher_redeem'; giftId: string; index: number }
+  | { type: 'photo'; photoId: string; uri: string; caption: string }
+  | { type: 'memory_add'; memoryId: string; title: string; date: DayKey; text: string; photo?: string }
+  | { type: 'memory_remove'; memoryId: string }
+  | { type: 'extra_answer'; questionId: string; text: string }
   | { type: 'mood'; mood: MoodKey }
   | { type: 'buy'; itemId: string }
   | { type: 'place'; slot: string; itemId: string | null }
@@ -159,6 +191,11 @@ export type CoupleState = {
   /** Respuestas de juegos por ronda: `${gameId}:${roundId}` → persona → opción. */
   games: Record<string, Record<UserId, string>>;
   lists: { id: string; listId: ListId; text: string; done: boolean; by: UserId; at: string }[];
+  gifts: Gift[];
+  photos: Photo[];
+  memories: Memory[];
+  /** Preguntas extra (Premium): pregunta → persona → respuesta. */
+  extraAnswers: Record<string, Record<UserId, { text: string; at: string }>>;
   /** Eventos recientes para animaciones y avisos ("Tu pareja te ha mandado un toque"). */
   lastEvent: CoupleEvent | null;
 };

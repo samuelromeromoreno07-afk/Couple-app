@@ -4,6 +4,7 @@ import { Alert, Share } from 'react-native';
 
 import { Button, Card, Chip, Row, Screen, SectionTitle, Txt } from '@/components/ui';
 import { useCouple } from '@/data/hooks';
+import { disableReminders, enableReminders } from '@/data/reminders';
 import { transport, useApp } from '@/data/store';
 import { useT } from '@/i18n';
 import { useColors } from '@/theme';
@@ -19,6 +20,8 @@ export default function Settings() {
   const premium = useApp((s) => s.premium);
   const events = useApp((s) => s.events);
   const resetLocal = useApp((s) => s.resetLocal);
+  const remindersOn = useApp((s) => s.remindersOn);
+  const setReminders = useApp((s) => s.setReminders);
 
   const exportMemories = () =>
     Share.share({
@@ -95,6 +98,29 @@ export default function Settings() {
           <Chip key={th} label={t.settings.themes[th]} selected={themePref === th} onPress={() => setTheme(th)} />
         ))}
       </Row>
+
+      <SectionTitle>{t.reminders.title}</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <Txt>{t.reminders.body}</Txt>
+        <Row>
+          <Chip
+            label={t.reminders.on}
+            selected={remindersOn}
+            onPress={async () => {
+              if (await enableReminders()) setReminders(true);
+              else Alert.alert(t.reminders.denied);
+            }}
+          />
+          <Chip
+            label={t.reminders.off}
+            selected={!remindersOn}
+            onPress={async () => {
+              await disableReminders();
+              setReminders(false);
+            }}
+          />
+        </Row>
+      </Card>
 
       <SectionTitle>{t.settings.privacy}</SectionTitle>
       <Card tone="sage">

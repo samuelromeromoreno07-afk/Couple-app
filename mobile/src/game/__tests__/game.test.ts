@@ -285,3 +285,59 @@ describe('nuevas interacciones', () => {
     expect(s.notes.map((n) => n.kind)).toEqual(['doodle']);
   });
 });
+
+describe('regalos, fotos, recuerdos y preguntas extra', () => {
+  const d = '2026-11-01';
+  it('regalo: se envía, solo lo abre quien lo recibe y se canjean vales una vez', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'gift_send', giftId: 'g1', data: { template: 'vales', title: 'Para ti', coupons: ['Un masaje', 'Elijo yo la peli', ''] } }),
+        ev('a', d, { type: 'gift_open', giftId: 'g1' }), // quien lo envía no cuenta
+        ev('a', d, { type: 'voucher_redeem', giftId: 'g1', index: 0 }), // ni puede canjearlo
+        ev('b', d, { type: 'gift_open', giftId: 'g1' }),
+        ev('b', d, { type: 'voucher_redeem', giftId: 'g1', index: 1 }),
+        ev('b', d, { type: 'voucher_redeem', giftId: 'g1', index: 1 }),
+        ev('b', d, { type: 'voucher_redeem', giftId: 'g1', index: 7 }),
+      ],
+      ctx,
+    );
+    const g = s.gifts[0];
+    expect(g.data).toEqual({ template: 'vales', title: 'Para ti', coupons: ['Un masaje', 'Elijo yo la peli'] });
+    expect(g.openedAt).not.toBeNull();
+    expect(g.redeemed).toEqual([1]);
+    expect(s.chispas).toBe(20);
+  });
+  it('regalo: descarta plantillas vacías o desconocidas', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'gift_send', giftId: 'g1', data: { template: 'carta', to: 'Luis', body: '   ' } }),
+        ev('a', d, { type: 'gift_send', giftId: 'g2', data: { template: 'otra' } as never }),
+        ev('a', d, { type: 'gift_send', giftId: 'g3', data: { template: 'tarta', occasion: 'Cumple', message: '¡Felicidades!', candles: 99 } }),
+      ],
+      ctx,
+    );
+    expect(s.gifts.map((g) => g.id)).toEqual(['g3']);
+    expect(s.gifts[0].data).toMatchObject({ candles: 10 });
+  });
+  it('fotos y recuerdos', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'photo', photoId: 'p1', uri: 'file:///foto.jpg', caption: 'Atardecer' }),
+        ev('b', d, { type: 'memory_add', memoryId: 'm1', title: 'Primer viaje', date: '2025-06-01', text: 'Lisboa' }),
+        ev('b', d, { type: 'memory_add', memoryId: 'm2', title: '', date: '2025-06-01', text: 'sin título' }),
+        ev('b', d, { type: 'memory_remove', memoryId: 'x' }),
+      ],
+      ctx,
+    );
+    expect(s.photos).toMatchObject([{ id: 'p1', caption: 'Atardecer' }]);
+    expect(s.memories.map((m) => m.title)).toEqual(['Primer viaje']);
+  });
+  it('preguntas extra solo con Premium', () => {
+    const events = [...paired(d), ev('a', d, { type: 'extra_answer', questionId: 'p01', text: 'En la playa' })];
+    expect(reduceAll(events, ctx).extraAnswers).toEqual({});
+    expect(reduceAll(events, { premium: true }).extraAnswers.p01.a.text).toBe('En la playa');
+  });
+});

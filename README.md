@@ -25,7 +25,10 @@ momentos especiales. Sin anuncios y con una sola suscripción para los dos.
 | 5 "love bombs" con contador, dibujos, reacciones a la respuesta, regalo diario | ✅ |
 | Listas compartidas (planes, viajes, pelis, compra) y tarro de ánimos | ✅ |
 | Galería de widgets con 3 estilos | 🟡 (vista previa; nativos pendientes) |
-| Regalos: catálogo + "Carta que se abre" con vista previa | 🟡 (falta la web para compartir) |
+| Regalos: las 6 plantillas (carta, álbum, tarta, rasca y gana, mapa, vales), enviar, abrir, "Lo ha abierto" y canjear vales | ✅ (falta la web para abrirlos sin la app) |
+| Fotos para la pareja (widget de foto) y diario de recuerdos | ✅ (en local; subida al servidor pendiente) |
+| Recordatorios locales: pregunta por la mañana y aviso de racha por la noche | ✅ |
+| Preguntas extra por categoría (Premium) y banco de 98 preguntas | ✅ |
 | Muro Premium (diseño); pagos con RevenueCat | 🟡 (sin pagos reales) |
 | Español / inglés, modo claro / noche | ✅ |
 | Backend Supabase (SQL + RLS + tiempo real), probado contra Postgres | ✅ |

@@ -53,8 +53,30 @@ export function createDemoTransport(): Transport & { simulatePartnerJoin(coupleI
     }, delayMs);
   };
 
+  let giftedBack = false;
   const react = (event: CoupleEvent) => {
     switch (event.type) {
+      case 'gift_send':
+        partner({ type: 'gift_open', giftId: event.giftId }, 3000);
+        partner({ type: 'note', text: '¡¿Me has hecho un regalo?! Me ha encantado 🥹' }, 4500);
+        if (!giftedBack) {
+          giftedBack = true;
+          partner(
+            {
+              type: 'gift_send',
+              giftId: randomUUID(),
+              data: { template: 'vales', title: 'Vales de Alex', coupons: ['Un masaje de 20 minutos', 'Elijo yo la peli… o no: eliges tú', 'Desayuno en la cama', 'Un abrazo largo sin prisas'] },
+            },
+            7000,
+          );
+        }
+        break;
+      case 'photo':
+        partner({ type: 'note', text: pick(['¡Qué foto tan bonita!', 'La pongo de fondo', 'Te echo de menos al verla']) }, 3500);
+        break;
+      case 'extra_answer':
+        partner({ type: 'extra_answer', questionId: event.questionId, text: pick(ANSWERS) }, 3000);
+        break;
       case 'answer':
         partner({ type: 'answer', questionId: event.questionId, text: pick(ANSWERS) }, 4000);
         partner({ type: 'answer_react', answerDay: event.day, emoji: pick(['😍', '😂', '🥹', '❤️']) }, 6000);

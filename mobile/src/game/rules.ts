@@ -16,7 +16,11 @@ export type ActivityKind =
   | 'care'
   | 'game'
   | 'list_done'
-  | 'react';
+  | 'react'
+  | 'gift'
+  | 'photo'
+  | 'memory'
+  | 'extra';
 
 export const REWARDS: Record<
   ActivityKind,
@@ -40,6 +44,10 @@ export const REWARDS: Record<
   game: { bar: 'diversion', amount: 10, xp: 8, chispas: 4, dailyCap: 6 },
   list_done: { bar: 'diversion', amount: 10, xp: 6, chispas: 5, dailyCap: 3 },
   react: { bar: 'conversacion', amount: 5, xp: 3, chispas: 2, dailyCap: 1 },
+  gift: { bar: 'carino', amount: 25, xp: 30, chispas: 20, dailyCap: 2 },
+  photo: { bar: 'carino', amount: 10, xp: 6, chispas: 4, dailyCap: 3 },
+  memory: { bar: 'conversacion', amount: 10, xp: 10, chispas: 6, dailyCap: 2 },
+  extra: { bar: 'conversacion', amount: 8, xp: 8, chispas: 3, dailyCap: 5 },
 };
 
 /** Qué barra sube cada cuidado y cuánto (una vez al día por persona y cuidado). */

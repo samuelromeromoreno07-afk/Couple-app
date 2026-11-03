@@ -18,7 +18,7 @@ const wait = (ms: number) => act(async () => {
 
 describe('Nido en React Native', () => {
   beforeEach(() => {
-    useApp.setState({ hydrated: true });
+    useApp.setState({ hydrated: true, locale: null, premium: false });
     useApp.getState().resetLocal();
   });
 
@@ -128,5 +128,83 @@ describe('Nido en React Native', () => {
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Nest' })).toBeVisible());
     expect(screen.getByText('Daily gift')).toBeVisible();
     expect(screen.getByLabelText('Feed')).toBeVisible();
+  });
+
+  it('regalos: enviar una carta, que la abra, recibir vales y canjearlos', async () => {
+    await renderRouter('src/app', { initialUrl: '/' });
+    await waitFor(() => expect(screen.getByText('Tengo un código de mi pareja')).toBeVisible());
+    await press('Tengo un código de mi pareja');
+    await fireEvent.changeText(screen.getByPlaceholderText('Tu nombre'), 'Lucía');
+    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/AAAA'), '02071999');
+    await press('Continuar');
+    await fireEvent.changeText(screen.getByPlaceholderText('ABC123'), 'ab12cd');
+    await press('Unirme');
+    await wait(300);
+    await waitFor(() => expect(screen.getByText('¡Ha nacido!')).toBeVisible(), { timeout: 5000 });
+    await press('Ir a la primera pregunta');
+    await wait(200);
+    await press('Ahora no');
+
+    // Carta (gratis)
+    await fireEvent.press(screen.getByRole('tab', { name: 'Regalos' }));
+    await fireEvent.press(screen.getByLabelText('Carta que se abre'));
+    await waitFor(() => expect(screen.getByPlaceholderText('Escribe tu carta…')).toBeVisible());
+    await fireEvent.changeText(screen.getByPlaceholderText('Escribe tu carta…'), 'Gracias por este año');
+    await press('Vista previa');
+    await waitFor(() => expect(screen.getByText('Toca el sobre para abrirlo')).toBeVisible());
+    await press('Enviar a Alex');
+    await waitFor(() => expect(screen.getByText('Sin abrir todavía')).toBeVisible());
+
+    // Alex la abre a los 3 s y devuelve unos vales a los 7 s
+    await wait(7500);
+    await waitFor(() => expect(screen.getByText('✓ Lo ha abierto')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('De Alex para ti')).toBeVisible());
+    await press('De Alex para ti');
+    await waitFor(() => expect(screen.getByText('Desayuno en la cama')).toBeVisible());
+    const before = screen.getAllByText('Canjear').length;
+    await fireEvent.press(screen.getAllByText('Canjear')[0]);
+    await waitFor(() => expect(screen.getAllByText('Canjear')).toHaveLength(before - 1));
+    expect(screen.getByText('Canjeado')).toBeVisible();
+    const gift = useApp.getState().events.find((e) => e.type === 'gift_send' && e.by !== useApp.getState().userId);
+    expect(gift).toBeTruthy();
+  });
+
+  it('preguntas extra con Premium: la respuesta de la pareja se ve al contestar', async () => {
+    await renderRouter('src/app', { initialUrl: '/' });
+    await press('Tengo un código de mi pareja');
+    await fireEvent.changeText(screen.getByPlaceholderText('Tu nombre'), 'Lucía');
+    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/AAAA'), '02071999');
+    await press('Continuar');
+    await fireEvent.changeText(screen.getByPlaceholderText('ABC123'), 'ab12cd');
+    await press('Unirme');
+    await wait(300);
+    await waitFor(() => expect(screen.getByText('¡Ha nacido!')).toBeVisible(), { timeout: 5000 });
+    await press('Ir a la primera pregunta');
+    await wait(200);
+    await press('Activar Premium (demo)');
+    await press('Ahora no');
+
+    await waitFor(() => expect(screen.getByText('Futuro')).toBeVisible());
+    await press('Futuro');
+    await waitFor(() => expect(screen.getByText('¿Dónde te imaginas que viviremos dentro de cinco años?')).toBeVisible());
+    // La pestaña Jugar sigue montada debajo: las 12 últimas cajas son las de esta categoría
+    const boxes = screen.getAllByPlaceholderText('Escribe tu respuesta…');
+    await fireEvent.changeText(boxes[boxes.length - 12], 'En una casa con jardín');
+    await fireEvent.press(screen.getAllByText('Contestar')[0]);
+    // Se muestra como «Tú: …» dentro del mismo texto
+    await waitFor(() => expect(screen.getByText(/En una casa con jardín/)).toBeVisible());
+    await wait(3500);
+    expect(screen.queryByText(/aún no ha contestado/)).toBeNull();
+  });
+});
+
+describe('recordatorios', () => {
+  const { nextNight } = jest.requireActual<typeof import('@/data/reminders')>('@/data/reminders');
+  it('el aviso de la noche se salta el día si ya habéis cumplido', () => {
+    const tarde = new Date(2026, 10, 3, 18, 0);
+    expect(nextNight(tarde, false).getDate()).toBe(3);
+    expect(nextNight(tarde, true).getDate()).toBe(4);
+    expect(nextNight(new Date(2026, 10, 3, 22, 0), false).getDate()).toBe(4);
+    expect(nextNight(tarde, false).getHours()).toBe(21);
   });
 });

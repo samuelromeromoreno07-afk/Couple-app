@@ -177,6 +177,17 @@ export default function Us() {
         </Card>
       </Row>
 
+      {/* Fotos y recuerdos */}
+      <Card tone="lilac" onPress={() => router.push('/memories')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Icon name="heart" size={26} color={BLOCK_TEXT} fill="#FFF6EC" />
+        <View style={{ flex: 1 }}>
+          <Txt variant="h3">{t.photos.title}</Txt>
+          <Txt variant="small">
+            {state.photos.length} · {state.memories.length}
+          </Txt>
+        </View>
+      </Card>
+
       {/* Notas */}
       <SectionTitle right={<Button variant="ghost" small title={t.lists.open} onPress={() => router.push('/lists')} />}>{t.us.notesTitle}</SectionTitle>
       <Row>

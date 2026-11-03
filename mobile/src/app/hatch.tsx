@@ -1,4 +1,3 @@
-import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -6,6 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { PetView } from '@/components/pet';
 import { Button, Card, Input, Row, Screen, Txt } from '@/components/ui';
 import { useCouple } from '@/data/hooks';
+import { enableReminders } from '@/data/reminders';
 import { useApp } from '@/data/store';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
@@ -15,6 +15,7 @@ export default function Hatch() {
   const { state, myName, partnerName } = useCouple();
   const publish = useApp((s) => s.publish);
   const markHatchSeen = useApp((s) => s.markHatchSeen);
+  const setReminders = useApp((s) => s.setReminders);
   const [name, setName] = useState(state.pet?.name ?? '');
   const [notifAsked, setNotifAsked] = useState(false);
 
@@ -47,7 +48,7 @@ export default function Hatch() {
               style={{ flex: 1 }}
               title={t.hatch.notifAllow}
               onPress={async () => {
-                await Notifications.requestPermissionsAsync().catch(() => null);
+                if (await enableReminders().catch(() => false)) setReminders(true);
                 setNotifAsked(true);
               }}
             />

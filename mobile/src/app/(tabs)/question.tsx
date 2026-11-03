@@ -178,7 +178,7 @@ export default function QuestionScreen() {
       <SectionTitle right={!premium ? <Badge label={t.common.premium} /> : null}>{t.question.categories}</SectionTitle>
       <Row style={{ flexWrap: 'wrap' }}>
         {(['picante', 'futuro', 'recuerdos'] as QuestionCategory[]).map((cat) => (
-          <Chip key={cat} label={t.question.cats[cat]} onPress={() => router.push('/premium')} />
+          <Chip key={cat} label={t.question.cats[cat]} onPress={() => (premium ? router.push({ pathname: '/questions/[cat]', params: { cat } }) : router.push('/premium'))} />
         ))}
       </Row>
 

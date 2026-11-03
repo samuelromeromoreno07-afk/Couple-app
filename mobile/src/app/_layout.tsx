@@ -12,7 +12,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PartnerToast } from '@/components/partner-toast';
 import { useCouple, useSync } from '@/data/hooks';
 import { PHASE_HOME, phaseOf, type Phase } from '@/data/phase';
+import { syncReminders } from '@/data/reminders';
 import { useApp } from '@/data/store';
+import { useT } from '@/i18n';
 import { useColors, useIsDark } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -42,7 +44,9 @@ function AppNavigator() {
   const dark = useIsDark();
   const coupleId = useApp((s) => s.coupleId);
   const hatchSeen = useApp((s) => s.hatchSeen);
-  const { paired } = useCouple();
+  const { paired, streak } = useCouple();
+  const remindersOn = useApp((s) => s.remindersOn);
+  const { t } = useT();
   const phase = phaseOf(coupleId, paired, hatchSeen);
   const prevPhase = useRef<Phase>(phase);
 
@@ -64,6 +68,12 @@ function AppNavigator() {
     }, 0);
     return () => clearTimeout(id);
   }, [phase]);
+
+  // Recordatorios locales: se reprograman al cumplir la racha o cambiar de idioma
+  useEffect(() => {
+    if (!remindersOn || !paired) return;
+    syncReminders(t.reminders, streak.doneToday).catch(() => {});
+  }, [remindersOn, paired, streak.doneToday, t.reminders]);
 
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = {
@@ -99,7 +109,10 @@ function AppNavigator() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
           <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="gift-letter" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="gift/new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="gift/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="memories" />
+          <Stack.Screen name="questions/[cat]" />
           <Stack.Screen name="game/[id]" />
           <Stack.Screen name="doodle" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lists" options={{ presentation: 'modal' }} />

@@ -10,7 +10,7 @@ import {
   STREAK_MILESTONES,
   type ActivityKind,
 } from './rules';
-import type { CoupleEvent, CoupleState, Pet, ReducerContext, Streak, UserId } from './types';
+import type { CoupleEvent, CoupleState, GiftData, Pet, ReducerContext, Streak, UserId } from './types';
 
 const MAX_NOTES = 300;
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
@@ -42,11 +42,51 @@ export function initialState(): CoupleState {
     reactions: {},
     games: {},
     lists: [],
+    gifts: [],
+    photos: [],
+    memories: [],
+    extraAnswers: {},
     lastEvent: null,
   };
 }
 
 const MAX_LIST_ITEMS = 200;
+const MAX_PHOTOS = 300;
+const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+
+/** Limpia el contenido de un regalo para que nadie pueda colar datos raros. */
+function sanitizeGift(d: GiftData): GiftData | null {
+  switch (d?.template) {
+    case 'carta':
+      return clip(d.body, 3000) ? { template: 'carta', to: clip(d.to, 40), body: clip(d.body, 3000) } : null;
+    case 'album': {
+      const pages = (Array.isArray(d.pages) ? d.pages : []).slice(0, 12).map((p) => ({
+        photo: typeof p?.photo === 'string' ? p.photo.slice(0, 500) : undefined,
+        caption: clip(p?.caption, 140),
+      }));
+      return pages.length ? { template: 'album', title: clip(d.title, 60), song: clip(d.song, 80), pages } : null;
+    }
+    case 'tarta': {
+      const candles = Math.max(1, Math.min(10, Math.round(Number(d.candles) || 1)));
+      return clip(d.message, 500) ? { template: 'tarta', occasion: clip(d.occasion, 60), message: clip(d.message, 500), candles } : null;
+    }
+    case 'rasca':
+      return clip(d.prize, 80) ? { template: 'rasca', prize: clip(d.prize, 80), message: clip(d.message, 300) } : null;
+    case 'mapa': {
+      const places = (Array.isArray(d.places) ? d.places : [])
+        .slice(0, 8)
+        .map((p) => ({ name: clip(p?.name, 50), note: clip(p?.note, 140) }))
+        .filter((p) => p.name);
+      return places.length ? { template: 'mapa', title: clip(d.title, 60), places } : null;
+    }
+    case 'vales': {
+      const coupons = (Array.isArray(d.coupons) ? d.coupons : []).map((c) => clip(c, 80)).filter(Boolean).slice(0, 10);
+      return coupons.length ? { template: 'vales', title: clip(d.title, 60), coupons } : null;
+    }
+    default:
+      return null;
+  }
+}
 const MAX_DOODLE = 6000;
 
 /** Aplica el desgaste diario de las barras hasta `toDay` (sin pasarse nunca de 0). */
@@ -322,6 +362,59 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
 
     case 'list_remove':
       return { ...s, lists: s.lists.filter((i) => i.id !== ev.itemId) };
+
+    case 'gift_send': {
+      if (s.gifts.some((g) => g.id === ev.giftId)) return s;
+      const data = sanitizeGift(ev.data);
+      if (!data) return s;
+      s = { ...s, gifts: [...s.gifts, { id: ev.giftId, by, at: ev.at, data, openedAt: null, redeemed: [] }] };
+      return activity(s, by, ev.day, 'gift', ctx);
+    }
+
+    case 'gift_open':
+      // Solo lo abre quien lo recibe, y una vez
+      return {
+        ...s,
+        gifts: s.gifts.map((g) => (g.id === ev.giftId && g.by !== by && !g.openedAt ? { ...g, openedAt: ev.at } : g)),
+      };
+
+    case 'voucher_redeem':
+      return {
+        ...s,
+        gifts: s.gifts.map((g) =>
+          g.id === ev.giftId &&
+          g.by !== by &&
+          g.data.template === 'vales' &&
+          ev.index >= 0 &&
+          ev.index < g.data.coupons.length &&
+          !g.redeemed.includes(ev.index)
+            ? { ...g, redeemed: [...g.redeemed, ev.index] }
+            : g,
+        ),
+      };
+
+    case 'photo': {
+      if (!ev.uri || s.photos.some((p) => p.id === ev.photoId)) return s;
+      const photos = [...s.photos, { id: ev.photoId, by, at: ev.at, uri: ev.uri.slice(0, 500), caption: clip(ev.caption, 140) }].slice(-MAX_PHOTOS);
+      return activity({ ...s, photos }, by, ev.day, 'photo', ctx);
+    }
+
+    case 'memory_add': {
+      if (!clip(ev.title, 80) || s.memories.some((m) => m.id === ev.memoryId)) return s;
+      const memory = { id: ev.memoryId, by, at: ev.at, title: clip(ev.title, 80), date: ev.date, text: clip(ev.text, 1000), photo: ev.photo?.slice(0, 500) };
+      return activity({ ...s, memories: [...s.memories, memory] }, by, ev.day, 'memory', ctx);
+    }
+
+    case 'memory_remove':
+      return { ...s, memories: s.memories.filter((m) => m.id !== ev.memoryId) };
+
+    case 'extra_answer': {
+      if (!ctx.premium || !clip(ev.text, 1000)) return s; // categorías extra: Premium
+      const q = s.extraAnswers[ev.questionId] ?? {};
+      if (q[by]) return s;
+      s = { ...s, extraAnswers: { ...s.extraAnswers, [ev.questionId]: { ...q, [by]: { text: clip(ev.text, 1000), at: ev.at } } } };
+      return activity(s, by, ev.day, 'extra', ctx);
+    }
 
     case 'mood': {
       const day = s.moods[ev.day] ?? {};
