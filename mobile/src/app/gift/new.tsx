@@ -10,7 +10,7 @@ import { Button, Card, IconButton, Input, Row, Screen, Txt } from '@/components/
 import { useCouple } from '@/data/hooks';
 import { pickPhoto } from '@/data/photos';
 import { useApp } from '@/data/store';
-import type { GiftData, GiftTemplate } from '@/game/types';
+import type { GiftData, GiftMoment, GiftTemplate } from '@/game/types';
 import { useT } from '@/i18n';
 import { fonts, radius, stroke, useColors } from '@/theme';
 
@@ -20,6 +20,23 @@ function starter(template: GiftTemplate, partnerName: string, locale: 'es' | 'en
   switch (template) {
     case 'carta':
       return { template, to: partnerName, body: '' };
+    case 'constelaciones':
+      return {
+        template,
+        title: es ? 'Nuestras estrellas' : 'Our stars',
+        stars: [{ text: '' }, { text: '' }, { text: '' }],
+        ending: es ? 'Eres mi constelación favorita.' : 'You are my favorite constellation.',
+      };
+    case 'globos':
+      return { template, title: es ? 'Explota los globos' : 'Pop the balloons', balloons: [{ text: '' }, { text: '' }, { text: '' }] };
+    case 'tarro':
+      return {
+        template,
+        title: es ? `Razones por las que quiero a ${partnerName}` : `Reasons I love ${partnerName}`,
+        reasons: es ? ['Porque me haces reír cuando menos lo espero', 'Por cómo me miras cuando crees que no me doy cuenta', ''] : ['You make me laugh when I least expect it', 'The way you look at me when you think I do not notice', ''],
+      };
+    case 'galleta':
+      return { template, message: '' };
     case 'album':
       return { template, title: es ? 'Nuestro año' : 'Our year', song: '', pages: [{ caption: '' }, { caption: '' }] };
     case 'tarta':
@@ -58,6 +75,14 @@ export default function NewGift() {
     switch (data.template) {
       case 'carta':
         return !!data.body.trim();
+      case 'constelaciones':
+        return data.stars.some((m) => m.text.trim() || m.photo);
+      case 'globos':
+        return data.balloons.some((m) => m.text.trim() || m.photo);
+      case 'tarro':
+        return data.reasons.some((r) => r.trim());
+      case 'galleta':
+        return !!data.message.trim();
       case 'album':
         return data.pages.some((p) => p.caption.trim() || p.photo);
       case 'tarta':
@@ -92,6 +117,38 @@ export default function NewGift() {
         <GiftView data={data} from={myName} />
       ) : (
         <View style={{ gap: 12 }}>
+          {data.template === 'constelaciones' || data.template === 'globos' ? (
+            <>
+              <Input label={t.giftFlow.titlePh} value={data.title} onChangeText={(title) => update({ title })} maxLength={60} />
+              <MomentsEditor
+                items={data.template === 'constelaciones' ? data.stars : data.balloons}
+                max={data.template === 'constelaciones' ? 12 : 9}
+                addLabel={data.template === 'constelaciones' ? t.giftFlow.constelaciones.addStar : t.giftFlow.globos.addBalloon}
+                onChange={(items) => update(data.template === 'constelaciones' ? { stars: items } : { balloons: items })}
+                choosePhoto={choosePhoto}
+              />
+              {data.template === 'constelaciones' ? (
+                <Input value={data.ending} onChangeText={(ending) => update({ ending })} placeholder={t.giftFlow.constelaciones.endingPh} multiline maxLength={300} />
+              ) : null}
+            </>
+          ) : null}
+
+          {data.template === 'tarro' ? (
+            <>
+              <Input label={t.giftFlow.titlePh} value={data.title} onChangeText={(title) => update({ title })} maxLength={60} />
+              {data.reasons.map((r, i) => (
+                <Input key={i} value={r} onChangeText={(v) => update({ reasons: data.reasons.map((x, j) => (j === i ? v : x)) })} placeholder={t.giftFlow.tarro.reasonPh} maxLength={140} />
+              ))}
+              {data.reasons.length < 30 ? (
+                <Button variant="secondary" small title={`+ ${t.giftFlow.tarro.addReason}`} onPress={() => update({ reasons: [...data.reasons, ''] })} />
+              ) : null}
+            </>
+          ) : null}
+
+          {data.template === 'galleta' ? (
+            <Input value={data.message} onChangeText={(message) => update({ message })} placeholder={t.giftFlow.galleta.messagePh} multiline maxLength={200} />
+          ) : null}
+
           {data.template === 'carta' ? (
             <>
               <Input label={t.gifts.letterTo} value={data.to} onChangeText={(to) => update({ to })} maxLength={40} />
@@ -102,7 +159,6 @@ export default function NewGift() {
           {data.template === 'album' ? (
             <>
               <Input label={t.giftFlow.titlePh} value={data.title} onChangeText={(title) => update({ title })} maxLength={60} />
-              <Input value={data.song} onChangeText={(song) => update({ song })} placeholder={t.giftFlow.album.songPh} maxLength={80} />
               {data.pages.map((p, i) => (
                 <Card key={i} style={{ gap: 10 }}>
                   <Txt variant="label">{fmt(t.giftFlow.album.page, { n: i + 1 })}</Txt>
@@ -182,6 +238,7 @@ export default function NewGift() {
               ) : null}
             </>
           ) : null}
+          <Input label={t.giftFlow.songPh} value={data.song ?? ''} onChangeText={(song) => update({ song })} placeholder={t.giftFlow.album.songPh} maxLength={80} />
         </View>
       )}
 
@@ -190,5 +247,42 @@ export default function NewGift() {
         {t.gifts.shareSoon}
       </Txt>
     </Screen>
+  );
+}
+
+/** Lista de momentos (foto opcional + frase) para Constelaciones y Globos. */
+function MomentsEditor({
+  items,
+  max,
+  addLabel,
+  onChange,
+  choosePhoto,
+}: {
+  items: GiftMoment[];
+  max: number;
+  addLabel: string;
+  onChange: (items: GiftMoment[]) => void;
+  choosePhoto: (set: (uri: string) => void) => void;
+}) {
+  const { t } = useT();
+  const c = useColors();
+  return (
+    <>
+      {items.map((m, i) => (
+        <Row key={i}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.giftFlow.album.pickPhoto}
+            onPress={() => choosePhoto((uri) => onChange(items.map((x, j) => (j === i ? { ...x, photo: uri } : x))))}
+            style={{ width: 64, height: 64, borderRadius: radius.md, borderWidth: stroke.line, borderColor: c.border, backgroundColor: c.butter, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            {m.photo ? <Image source={{ uri: m.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="plus" size={24} color="#2E1F3A" />}
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Input value={m.text} onChangeText={(text) => onChange(items.map((x, j) => (j === i ? { ...x, text } : x)))} placeholder={t.giftFlow.momentPh} maxLength={140} />
+          </View>
+        </Row>
+      ))}
+      {items.length < max ? <Button variant="secondary" small title={`+ ${addLabel}`} onPress={() => onChange([...items, { text: '' }])} /> : null}
+    </>
   );
 }

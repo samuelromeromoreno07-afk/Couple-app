@@ -56,7 +56,34 @@ const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(
 
 /** Limpia el contenido de un regalo para que nadie pueda colar datos raros. */
 function sanitizeGift(d: GiftData): GiftData | null {
+  const base = sanitizeTemplate(d);
+  if (!base) return null;
+  const song = clip(d.song, 80);
+  return song ? { ...base, song } : base;
+}
+
+const moments = (list: unknown, max: number) =>
+  (Array.isArray(list) ? list : [])
+    .slice(0, max)
+    .map((m) => ({ photo: typeof m?.photo === 'string' ? m.photo.slice(0, 500) : undefined, text: clip(m?.text, 140) }))
+    .filter((m) => m.text || m.photo);
+
+function sanitizeTemplate(d: GiftData): GiftData | null {
   switch (d?.template) {
+    case 'constelaciones': {
+      const stars = moments(d.stars, 12);
+      return stars.length ? { template: 'constelaciones', title: clip(d.title, 60), stars, ending: clip(d.ending, 300) } : null;
+    }
+    case 'globos': {
+      const balloons = moments(d.balloons, 9);
+      return balloons.length ? { template: 'globos', title: clip(d.title, 60), balloons } : null;
+    }
+    case 'tarro': {
+      const reasons = (Array.isArray(d.reasons) ? d.reasons : []).map((r) => clip(r, 140)).filter(Boolean).slice(0, 30);
+      return reasons.length ? { template: 'tarro', title: clip(d.title, 60), reasons } : null;
+    }
+    case 'galleta':
+      return clip(d.message, 200) ? { template: 'galleta', message: clip(d.message, 200) } : null;
     case 'carta':
       return clip(d.body, 3000) ? { template: 'carta', to: clip(d.to, 40), body: clip(d.body, 3000) } : null;
     case 'album': {
@@ -367,15 +394,17 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
       if (s.gifts.some((g) => g.id === ev.giftId)) return s;
       const data = sanitizeGift(ev.data);
       if (!data) return s;
-      s = { ...s, gifts: [...s.gifts, { id: ev.giftId, by, at: ev.at, data, openedAt: null, redeemed: [] }] };
+      s = { ...s, gifts: [...s.gifts, { id: ev.giftId, by, at: ev.at, data, openedAt: null, opens: 0, redeemed: [] }] };
       return activity(s, by, ev.day, 'gift', ctx);
     }
 
     case 'gift_open':
-      // Solo lo abre quien lo recibe, y una vez
+      // Solo cuenta cuando lo abre quien lo recibe
       return {
         ...s,
-        gifts: s.gifts.map((g) => (g.id === ev.giftId && g.by !== by && !g.openedAt ? { ...g, openedAt: ev.at } : g)),
+        gifts: s.gifts.map((g) =>
+          g.id === ev.giftId && g.by !== by ? { ...g, openedAt: g.openedAt ?? ev.at, opens: g.opens + 1 } : g,
+        ),
       };
 
     case 'voucher_redeem':

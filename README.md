@@ -25,7 +25,7 @@ momentos especiales. Sin anuncios y con una sola suscripción para los dos.
 | 5 "love bombs" con contador, dibujos, reacciones a la respuesta, regalo diario | ✅ |
 | Listas compartidas (planes, viajes, pelis, compra) y tarro de ánimos | ✅ |
 | Galería de widgets con 3 estilos | 🟡 (vista previa; nativos pendientes) |
-| Regalos: las 6 plantillas (carta, álbum, tarta, rasca y gana, mapa, vales), enviar, abrir, "Lo ha abierto" y canjear vales | ✅ (falta la web para abrirlos sin la app) |
+| Regalos (inspirados en Ethos): 10 plantillas — carta con sello de lacre y constelaciones (gratis), globos, tarro de razones, galleta de la fortuna, álbum, tarta, rasca y gana, mapa y vales —, canción en todas, portada "X ha hecho esto para ti", contador de aperturas y vales canjeables | ✅ (falta la web para abrirlos sin la app) |
 | Fotos para la pareja (widget de foto) y diario de recuerdos | ✅ (en local; subida al servidor pendiente) |
 | Recordatorios locales: pregunta por la mañana y aviso de racha por la noche | ✅ |
 | Preguntas extra por categoría (Premium) y banco de 98 preguntas | ✅ |

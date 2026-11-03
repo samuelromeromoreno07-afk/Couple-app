@@ -10,8 +10,13 @@ import { useT } from '@/i18n';
 import { BLOCK_TEXT, fonts, stroke, useColors } from '@/theme';
 
 const TEMPLATES: { id: GiftTemplate; icon: IconName; tone: 'coral' | 'lilac' | 'butter' | 'mint' | 'sky'; free?: boolean }[] = [
+  // Como en Ethos: dos plantillas gratis
   { id: 'carta', icon: 'heart', tone: 'coral', free: true },
-  { id: 'album', icon: 'list', tone: 'lilac' },
+  { id: 'constelaciones', icon: 'sparkle', tone: 'lilac', free: true },
+  { id: 'globos', icon: 'gift', tone: 'sky' },
+  { id: 'tarro', icon: 'list', tone: 'mint' },
+  { id: 'galleta', icon: 'food', tone: 'butter' },
+  { id: 'album', icon: 'phone', tone: 'lilac' },
   { id: 'tarta', icon: 'gift', tone: 'butter' },
   { id: 'rasca', icon: 'sparkle', tone: 'mint' },
   { id: 'mapa', icon: 'pin', tone: 'sky' },
@@ -97,7 +102,7 @@ export default function Gifts() {
               <Row style={{ justifyContent: 'space-between' }}>
                 <Txt variant="h3">{t.gifts.templates[g.data.template].name}</Txt>
                 <Txt variant="small" color={g.openedAt ? c.text : c.textMuted}>
-                  {g.openedAt ? `✓ ${t.giftFlow.opened}` : t.giftFlow.notOpened}
+                  {g.opens ? `✓ ${fmt(t.giftFlow.cover.opens, { n: g.opens })}` : t.giftFlow.notOpened}
                 </Txt>
               </Row>
               {g.data.template === 'vales' && g.redeemed.length ? (

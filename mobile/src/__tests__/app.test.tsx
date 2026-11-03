@@ -151,15 +151,18 @@ describe('Nido en React Native', () => {
     await waitFor(() => expect(screen.getByPlaceholderText('Escribe tu carta…')).toBeVisible());
     await fireEvent.changeText(screen.getByPlaceholderText('Escribe tu carta…'), 'Gracias por este año');
     await press('Vista previa');
-    await waitFor(() => expect(screen.getByText('Toca el sobre para abrirlo')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Mantén pulsado el sello para romperlo')).toBeVisible());
     await press('Enviar a Alex');
     await waitFor(() => expect(screen.getByText('Sin abrir todavía')).toBeVisible());
 
     // Alex la abre a los 3 s y devuelve unos vales a los 7 s
     await wait(7500);
-    await waitFor(() => expect(screen.getByText('✓ Lo ha abierto')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('✓ Lo ha abierto 1 vez')).toBeVisible());
     await waitFor(() => expect(screen.getByText('De Alex para ti')).toBeVisible());
     await press('De Alex para ti');
+    // Portada «Alex ha hecho esto para ti» antes de abrirlo
+    await waitFor(() => expect(screen.getByText('ALEX HA HECHO ESTO PARA TI')).toBeVisible());
+    await press('Abrir el regalo');
     await waitFor(() => expect(screen.getByText('Desayuno en la cama')).toBeVisible());
     const before = screen.getAllByText('Canjear').length;
     await fireEvent.press(screen.getAllByText('Canjear')[0]);

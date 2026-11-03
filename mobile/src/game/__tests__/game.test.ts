@@ -341,3 +341,26 @@ describe('regalos, fotos, recuerdos y preguntas extra', () => {
     expect(reduceAll(events, { premium: true }).extraAnswers.p01.a.text).toBe('En la playa');
   });
 });
+
+describe('plantillas inspiradas en Ethos', () => {
+  const d = '2026-11-01';
+  it('constelaciones, globos, tarro y galleta se limpian y guardan la canción', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'gift_send', giftId: 'c', data: { template: 'constelaciones', title: 'Estrellas', stars: [{ text: 'Uno' }, { text: '' }, { text: 'Tres', photo: 'file:///x.jpg' }], ending: 'Fin', song: ' Todo de ti ' } }),
+        ev('a', d, { type: 'gift_send', giftId: 'g', data: { template: 'globos', title: 'Globos', balloons: [] } }),
+        ev('a', d, { type: 'gift_send', giftId: 't', data: { template: 'tarro', title: 'Razones', reasons: ['Porque sí', '  ', 'Porque también'] } }),
+        ev('a', d, { type: 'gift_send', giftId: 'f', data: { template: 'galleta', message: 'Viajaremos a Japón' } }),
+        ev('b', d, { type: 'gift_open', giftId: 'c' }),
+        ev('b', d, { type: 'gift_open', giftId: 'c' }),
+      ],
+      ctx,
+    );
+    expect(s.gifts.map((g) => g.id)).toEqual(['c', 't', 'f']); // los globos vacíos se descartan
+    const c = s.gifts[0];
+    expect(c.data).toMatchObject({ song: 'Todo de ti', stars: [{ text: 'Uno' }, { text: 'Tres', photo: 'file:///x.jpg' }] });
+    expect(c.opens).toBe(2);
+    expect(s.gifts[1].data).toMatchObject({ reasons: ['Porque sí', 'Porque también'] });
+  });
+});

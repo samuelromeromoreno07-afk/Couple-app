@@ -33,16 +33,24 @@ export type ListId = 'planes' | 'viajes' | 'pelis' | 'compra';
 
 export type AccessorySlot = 'cabeza' | 'cara' | 'cuello';
 
-export type GiftTemplate = 'carta' | 'album' | 'tarta' | 'rasca' | 'mapa' | 'vales';
+export type GiftTemplate = 'carta' | 'constelaciones' | 'album' | 'globos' | 'tarro' | 'galleta' | 'tarta' | 'rasca' | 'mapa' | 'vales';
 
-/** Contenido de cada plantilla de regalo. */
-export type GiftData =
+/** Una foto o una frase que se descubre dentro de un regalo. */
+export type GiftMoment = { photo?: string; text: string };
+
+/** Contenido de cada plantilla de regalo. Todas admiten una canción. */
+export type GiftData = { song?: string } & (
   | { template: 'carta'; to: string; body: string }
+  | { template: 'constelaciones'; title: string; stars: GiftMoment[]; ending: string }
+  | { template: 'globos'; title: string; balloons: GiftMoment[] }
+  | { template: 'tarro'; title: string; reasons: string[] }
+  | { template: 'galleta'; message: string }
   | { template: 'album'; title: string; song: string; pages: { photo?: string; caption: string }[] }
   | { template: 'tarta'; occasion: string; message: string; candles: number }
   | { template: 'rasca'; prize: string; message: string }
   | { template: 'mapa'; title: string; places: { name: string; note: string }[] }
-  | { template: 'vales'; title: string; coupons: string[] };
+  | { template: 'vales'; title: string; coupons: string[] }
+);
 
 export type Gift = {
   id: string;
@@ -50,6 +58,8 @@ export type Gift = {
   at: string;
   data: GiftData;
   openedAt: string | null;
+  /** Veces que lo ha abierto quien lo recibe. */
+  opens: number;
   /** Índices de vales ya canjeados. */
   redeemed: number[];
 };

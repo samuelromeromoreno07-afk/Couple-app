@@ -130,3 +130,30 @@ con poco contraste y una mascota sin escenario.
 función (coral = cariño, mantequilla = racha y chispas, lila = pregunta, menta = cuidados, cielo = distancia y
 ánimo); Fredoka para títulos y números, Nunito para texto; iconos de trazo propios; mascota en vector con
 expresión según su estado (feliz, bien, con hambre de mimos, triste) y modo noche ciruela.
+
+
+---
+
+# Regalos: referencia Ethos (tryethos.io)
+
+Ethos hace regalos digitales que se abren como una historia interactiva: fotos, palabras y una canción,
+enviados por enlace o QR, sin que quien lo recibe tenga la app. 54 plantillas, 2 gratis (The Letter y
+Constellations) y el resto a 11,99 $ cada una, pago único.
+
+**Qué hemos adoptado:**
+- Escenas en vez de tarjetas: cada plantilla se recorre tocando o manteniendo pulsado, con su propia estética.
+- Dos plantillas gratis: la carta con sello de lacre (se mantiene pulsado para romperlo) y Constelaciones
+  (cada foto o frase es una estrella que hay que encontrar en el cielo).
+- Nuevas plantillas: Globos (cada uno esconde una foto o frase), Tarro de razones y Galleta de la fortuna.
+- Canción en cualquier regalo, portada "X ha hecho esto para ti" y contador de aperturas ("Lo ha abierto 3 veces").
+
+**Nuestra diferencia:** los regalos viven dentro del hábito diario (la pareja ya está en la app, gana chispas
+y la mascota lo celebra) y, cuando la app guarde suficientes fotos y respuestas, se podrán proponer regalos
+ya montados antes de cada fecha. En la web de regalos (pendiente) quien no tenga la app podrá abrirlos con
+un enlace, como en Ethos.
+
+**Ideas de Ethos para más adelante:** Music Box / Vinilo (la canción como protagonista), Polaroids,
+Snow Globe (agitar el móvil), Our Timeline, cuenta atrás a medianoche, Text Thread y plantillas de temporada
+(Navidad, Halloween, San Valentín).
+
+Fuente: [tryethos.io](https://tryethos.io)
