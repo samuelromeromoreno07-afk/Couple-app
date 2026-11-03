@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { TemplateThumb } from '@/components/gift-views';
 import { Icon, type IconName } from '@/components/icons';
-import { Badge, Card, Row, Screen, SectionTitle, Txt } from '@/components/ui';
+import { Badge, Card, Em, Row, Screen, SectionTitle, Txt } from '@/components/ui';
 import { useCouple } from '@/data/hooks';
 import { useApp } from '@/data/store';
 import type { GiftTemplate } from '@/game/types';
 import { useT } from '@/i18n';
-import { BLOCK_TEXT, fonts, stroke, useColors } from '@/theme';
+import { fonts, useColors } from '@/theme';
 
 const TEMPLATES: { id: GiftTemplate; icon: IconName; tone: 'coral' | 'lilac' | 'butter' | 'mint' | 'sky'; free?: boolean }[] = [
   // Como en Ethos: dos plantillas gratis
@@ -36,8 +37,11 @@ export default function Gifts() {
 
   return (
     <Screen>
-      <Txt variant="title">{t.gifts.title}</Txt>
-      <Txt variant="muted">{t.gifts.subtitle}</Txt>
+      <Txt variant="label">{t.giftFlow.kicker}</Txt>
+      <Txt variant="title">
+        {t.giftFlow.headA} <Em>{t.giftFlow.headB}</Em>
+      </Txt>
+      <Txt variant="muted">{t.giftFlow.lede}</Txt>
 
       {received.length ? (
         <>
@@ -56,38 +60,31 @@ export default function Gifts() {
         </>
       ) : null}
 
-      <SectionTitle>{t.gifts.create}</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {TEMPLATES.map((tpl) => {
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <Txt variant="label">{t.gifts.create}</Txt>
+        <Txt variant="label">{fmt(t.giftFlow.galleryCount, { n: TEMPLATES.length, free: TEMPLATES.filter((x) => x.free).length })}</Txt>
+      </Row>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 22 }}>
+        {TEMPLATES.map((tpl, i) => {
           const copy = t.gifts.templates[tpl.id];
           return (
-            <View key={tpl.id} style={{ width: '47.9%' }}>
+            <View key={tpl.id} style={{ width: '47.9%', gap: 8 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.name} onPress={() => open(tpl.id, tpl.free)}>
+                <TemplateThumb template={tpl.id} label={tpl.free ? t.common.free : t.common.premium} />
+              </Pressable>
+              <Row gap={8} style={{ alignItems: 'baseline' }}>
+                <Text style={{ fontFamily: fonts.mono, fontSize: 11, color: c.textMuted }}>{String(i + 1).padStart(2, '0')}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.title, fontSize: 19, lineHeight: 22, color: c.text }}>{copy.name}</Text>
+              </Row>
+              <Text numberOfLines={3} style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: c.textMuted }}>
+                {copy.desc}
+              </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={copy.name}
                 onPress={() => open(tpl.id, tpl.free)}
-                style={({ pressed }) => ({
-                  height: 168,
-                  borderRadius: 26,
-                  padding: 14,
-                  gap: 6,
-                  backgroundColor: c[tpl.tone],
-                  borderWidth: stroke.line,
-                  borderBottomWidth: pressed ? stroke.line : stroke.lift,
-                  borderColor: c.border,
-                  transform: [{ translateY: pressed ? 3 : 0 }],
-                })}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFF6F0', borderWidth: 1, borderColor: 'rgba(42,15,31,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={tpl.icon} color={BLOCK_TEXT} fill={c[tpl.tone]} />
-                </View>
-                <Text style={{ fontFamily: fonts.titleBold, fontSize: 17, lineHeight: 21, color: BLOCK_TEXT }}>{copy.name}</Text>
-                <Text numberOfLines={3} style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, color: '#4A3A55' }}>
-                  {copy.desc}
-                </Text>
+                style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: c.ink, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}>
+                <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 13, color: c.onInk }}>{t.giftFlow.makeThis}  →</Text>
               </Pressable>
-              <View style={{ position: 'absolute', top: -9, right: 12 }}>
-                {tpl.free ? <Badge tone="sage" label={t.common.free} /> : !premium ? <Badge label={t.common.premium} /> : null}
-              </View>
             </View>
           );
         })}

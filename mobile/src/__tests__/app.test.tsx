@@ -151,7 +151,7 @@ describe('Nido en React Native', () => {
     await waitFor(() => expect(screen.getByPlaceholderText('Escribe tu carta…')).toBeVisible());
     await fireEvent.changeText(screen.getByPlaceholderText('Escribe tu carta…'), 'Gracias por este año');
     await press('Vista previa');
-    await waitFor(() => expect(screen.getByText('Mantén pulsado el sello para romperlo')).toBeVisible());
+    await waitFor(() => expect(screen.getAllByLabelText('Mantén pulsado el sello').length).toBeGreaterThan(0));
     await press('Enviar a Alex');
     await waitFor(() => expect(screen.getByText('Sin abrir todavía')).toBeVisible());
 
@@ -160,14 +160,13 @@ describe('Nido en React Native', () => {
     await waitFor(() => expect(screen.getByText('✓ Lo ha abierto 1 vez')).toBeVisible());
     await waitFor(() => expect(screen.getByText('De Alex para ti')).toBeVisible());
     await press('De Alex para ti');
-    // Portada «Alex ha hecho esto para ti» antes de abrirlo
-    await waitFor(() => expect(screen.getByText('ALEX HA HECHO ESTO PARA TI')).toBeVisible());
-    await press('Abrir el regalo');
+    // La escena muestra «DE → PARA» como en Ethos
+    await waitFor(() => expect(screen.getByText('ALEX → LUCÍA')).toBeVisible());
     await waitFor(() => expect(screen.getByText('Desayuno en la cama')).toBeVisible());
     const before = screen.getAllByText('Canjear').length;
     await fireEvent.press(screen.getAllByText('Canjear')[0]);
     await waitFor(() => expect(screen.getAllByText('Canjear')).toHaveLength(before - 1));
-    expect(screen.getByText('Canjeado')).toBeVisible();
+    expect(screen.getByText('CANJEADO')).toBeVisible();
     const gift = useApp.getState().events.find((e) => e.type === 'gift_send' && e.by !== useApp.getState().userId);
     expect(gift).toBeTruthy();
   });

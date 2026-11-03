@@ -1,57 +1,65 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GiftCover, GiftView, SongChip } from '@/components/gift-views';
+import { GiftView } from '@/components/gift-views';
 import { Icon } from '@/components/icons';
-import { Button, IconButton, Row, Screen, Txt } from '@/components/ui';
 import { useCouple } from '@/data/hooks';
 import { useApp } from '@/data/store';
 import { useT } from '@/i18n';
-import { useColors } from '@/theme';
+import { fonts } from '@/theme';
 
-/** Abrir un regalo. Si lo has recibido tú, tu pareja ve "Lo ha abierto". */
+/**
+ * Abrir un regalo a pantalla completa, como en Ethos. Si lo has recibido tú,
+ * tu pareja ve «Lo ha abierto N veces».
+ */
 export default function GiftScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, fmt } = useT();
-  const c = useColors();
+  const insets = useSafeAreaInsets();
   const { state, me, myName, partnerName } = useCouple();
   const publish = useApp((s) => s.publish);
   const gift = state.gifts.find((g) => g.id === id);
   const received = !!gift && gift.by !== me;
-  // Quien lo recibe ve primero la portada; cada vez que lo abre, cuenta.
-  const [started, setStarted] = useState(!received);
   const giftId = gift?.id;
 
   useEffect(() => {
-    if (started && received && giftId) publish({ type: 'gift_open', giftId });
-  }, [started, received, giftId, publish]);
+    if (received && giftId) publish({ type: 'gift_open', giftId });
+  }, [received, giftId, publish]);
 
   if (!gift) return null;
-  const copy = t.gifts.templates[gift.data.template];
 
   return (
-    <Screen edges={['top', 'bottom']} contentStyle={{ paddingBottom: 40 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <IconButton label={t.common.close} icon={<Icon name="close" color={c.text} />} onPress={() => router.back()} />
-        <Txt variant="label" color={c.textMuted}>
-          {received ? fmt(t.giftFlow.newGift, { name: partnerName }) : gift.opens ? fmt(t.giftFlow.cover.opens, { n: gift.opens }) : t.giftFlow.notOpened}
-        </Txt>
-      </Row>
-      {!started ? (
-        <GiftCover from={partnerName} title={copy.name} song={gift.data.song} onStart={() => setStarted(true)} />
-      ) : (
-        <>
-      <Txt variant="title">{copy.name}</Txt>
-      {gift.data.song && gift.data.template !== 'album' ? <SongChip song={gift.data.song} /> : null}
+    <View style={{ flex: 1, backgroundColor: '#20140E' }}>
       <GiftView
         data={gift.data}
         from={received ? partnerName : myName}
+        to={received ? myName : partnerName}
         redeemed={gift.redeemed}
         onRedeem={received ? (index) => publish({ type: 'voucher_redeem', giftId: gift.id, index }) : undefined}
       />
-      {received ? <Button variant="secondary" title={t.giftFlow.reply} onPress={() => router.replace('/gifts')} /> : null}
-        </>
-      )}
-    </Screen>
+      {/* Barra superior flotante */}
+      <View style={{ position: 'absolute', top: insets.top + 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.common.close}
+          onPress={() => router.back()}
+          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="close" size={18} color="#2A0F1F" />
+        </Pressable>
+        {received ? (
+          <Pressable accessibilityRole="button" onPress={() => router.replace('/gifts')} style={{ backgroundColor: '#B0245A', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 }}>
+            <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 13, color: '#FFF6F0' }}>{t.giftFlow.reply}</Text>
+          </Pressable>
+        ) : (
+          <View style={{ backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+            <Text style={{ fontFamily: fonts.mono, fontSize: 11, letterSpacing: 1, color: '#2A0F1F' }}>
+              {gift.opens ? fmt(t.giftFlow.cover.opens, { n: gift.opens }) : t.giftFlow.notOpened}
+            </Text>
+          </View>
+        )}
+      </View>
+    </View>
   );
 }

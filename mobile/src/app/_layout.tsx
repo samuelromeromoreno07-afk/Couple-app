@@ -126,7 +126,7 @@ function AppNavigator() {
           <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
           <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
           <Stack.Screen name="gift/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="gift/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="gift/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="memories" />
           <Stack.Screen name="questions/[cat]" />
           <Stack.Screen name="game/[id]" />

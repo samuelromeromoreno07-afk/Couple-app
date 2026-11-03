@@ -174,3 +174,17 @@ Sustituye al "diorama de juguete": la app debe sentirse profesional y bonita, no
   barra de navegación blanca flotante; polaroid inclinada en la bienvenida. Sin contornos gruesos ni relieves.
 - **Composición:** saludo editorial ("Buenas tardes, *Samuel*"), cifras en fila como en la home de Ethos,
   listas con flechas en vez de botones-bloque.
+
+
+## Regalos como escenas de Ethos (demos analizadas: The Letter, Constellations, Balloons, Jar of Reasons, Scrapbook, Music Box, Bouquet, Keepsake)
+
+Cada regalo es una escena a pantalla completa:
+- **Fondo con textura según la plantilla:** madera con bokeh y luz de vela (carta), cielo nocturno con estrellas
+  (constelaciones), lunares (caja de globos), vichy rosa (tarro, vales), papel de rayas (álbum), papel (galleta,
+  rasca, mapa).
+- **Objeto protagonista realista:** sobre con cordel y sello de lacre con la inicial, carta del constelario con
+  borde dorado, caja con lazo y globos con brillo, tarro de cristal con tela de cuadros y etiqueta "PARA Alex".
+- **Pegatinas sueltas** (flores, corazones, mariposas, cerezas) y fotos como polaroids con cinta.
+- **Tipografía:** "LUCÍA → ALEX" en mono espaciada, título en serif cursiva, cartas y notas a mano.
+- **Instrucción en una píldora** ("MANTÉN PULSADO EL SELLO", "TOCA EL TARRO") y firma "Hecho con Nido".
+- **Galería:** miniatura de la escena, número en mono, nombre en serif, descripción y "Crear este regalo".

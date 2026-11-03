@@ -114,7 +114,10 @@ export default function NewGift() {
       <Txt variant="muted">{copy.desc}</Txt>
 
       {preview ? (
-        <GiftView data={data} from={myName} />
+        // Vista previa tal y como la verá tu pareja, en un marco de móvil
+        <View style={{ height: 640, borderRadius: 28, overflow: 'hidden', borderWidth: 6, borderColor: '#2A0F1F' }}>
+          <GiftView data={data} from={myName} to={partnerName} />
+        </View>
       ) : (
         <View style={{ gap: 12 }}>
           {data.template === 'constelaciones' || data.template === 'globos' ? (
