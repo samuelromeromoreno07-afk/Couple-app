@@ -57,10 +57,32 @@ export function createDemoTransport(): Transport & { simulatePartnerJoin(coupleI
     switch (event.type) {
       case 'answer':
         partner({ type: 'answer', questionId: event.questionId, text: pick(ANSWERS) }, 4000);
+        partner({ type: 'answer_react', answerDay: event.day, emoji: pick(['😍', '😂', '🥹', '❤️']) }, 6000);
         break;
       case 'touch':
-        if (Math.random() < 0.5) partner({ type: 'touch' }, 3000);
+        if (Math.random() < 0.6) partner({ type: 'touch', kind: event.kind }, 3000);
         break;
+      case 'doodle':
+        partner({ type: 'note', text: pick(['¡Qué arte! 😂', 'Lo pongo de fondo de pantalla', 'Te quiero, Picasso']) }, 4000);
+        break;
+      case 'pet_care':
+        if (Math.random() < 0.5) partner({ type: 'pet_care', action: event.action }, 3500);
+        break;
+      case 'game_answer': {
+        // En "¿Quién es más probable?" se elige a una persona: a ti o a Alex.
+        const choice =
+          event.gameId === 'probable'
+            ? pick([event.by, DEMO_PARTNER_ID])
+            : event.gameId === 'nunca'
+              ? pick(['si', 'no'])
+              : Math.random() < 0.6
+                ? event.choice
+                : event.choice === 'a'
+                  ? 'b'
+                  : 'a';
+        partner({ type: 'game_answer', gameId: event.gameId, roundId: event.roundId, choice }, 1500);
+        break;
+      }
       case 'note':
         partner({ type: 'note', text: pick(NOTES) }, 5000);
         break;

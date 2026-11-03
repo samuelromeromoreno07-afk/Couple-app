@@ -23,6 +23,16 @@ export type MoodKey =
 
 export type ImportantDateKind = 'aniversario' | 'cumpleanos' | 'otra';
 
+/** "Love bombs": toques de un solo gesto. */
+export type TouchKind = 'miss_you' | 'hug' | 'kiss' | 'good_morning' | 'good_night';
+
+/** Cuidados de la mascota (lo que más echan de menos en Widgetable: jugar y acostarla). */
+export type CareAction = 'comer' | 'banar' | 'jugar' | 'dormir';
+
+export type ListId = 'planes' | 'viajes' | 'pelis' | 'compra';
+
+export type AccessorySlot = 'cabeza' | 'cara' | 'cuello';
+
 type Base = {
   /** UUID generado en el cliente; sirve para deduplicar envíos optimistas. */
   id: string;
@@ -42,7 +52,16 @@ export type EventPayload =
   | { type: 'answer'; questionId: string; text: string }
   | { type: 'challenge_done'; challengeId: string }
   | { type: 'note'; text: string }
-  | { type: 'touch' }
+  | { type: 'touch'; kind?: TouchKind }
+  | { type: 'doodle'; paths: string; color: string }
+  | { type: 'pet_care'; action: CareAction }
+  | { type: 'wear'; slot: AccessorySlot; itemId: string | null }
+  | { type: 'daily_gift' }
+  | { type: 'answer_react'; answerDay: DayKey; emoji: string }
+  | { type: 'game_answer'; gameId: string; roundId: string; choice: string }
+  | { type: 'list_add'; listId: ListId; itemId: string; text: string }
+  | { type: 'list_toggle'; itemId: string; done: boolean }
+  | { type: 'list_remove'; itemId: string }
   | { type: 'mood'; mood: MoodKey }
   | { type: 'buy'; itemId: string }
   | { type: 'place'; slot: string; itemId: string | null }
@@ -66,8 +85,12 @@ export type Note = {
   id: string;
   by: UserId;
   at: string;
-  kind: 'note' | 'touch';
+  kind: 'note' | 'touch' | 'doodle';
   text?: string;
+  touchKind?: TouchKind;
+  /** Dibujo: trazos SVG en un lienzo de 300×300. */
+  paths?: string;
+  color?: string;
 };
 
 export type ImportantDate = {
@@ -85,6 +108,7 @@ export type Pet = {
   conversacion: number;
   diversion: number;
   xp: number;
+  wearing: Partial<Record<AccessorySlot, string>>;
   /** Último día hasta el que se ha aplicado el desgaste de las barras. */
   decayedTo: DayKey | null;
 };
@@ -126,6 +150,15 @@ export type CoupleState = {
     km: number | null;
     at: string | null;
   };
+  /** Quién ha hecho cada cuidado cada día. */
+  care: Record<DayKey, Partial<Record<CareAction, UserId[]>>>;
+  /** Chispas del regalo diario abierto por cada persona. */
+  dailyGifts: Record<DayKey, Record<UserId, number>>;
+  /** Reacciones a la respuesta del otro en la pregunta del día. */
+  reactions: Record<DayKey, Record<UserId, string>>;
+  /** Respuestas de juegos por ronda: `${gameId}:${roundId}` → persona → opción. */
+  games: Record<string, Record<UserId, string>>;
+  lists: { id: string; listId: ListId; text: string; done: boolean; by: UserId; at: string }[];
   /** Eventos recientes para animaciones y avisos ("Tu pareja te ha mandado un toque"). */
   lastEvent: CoupleEvent | null;
 };

@@ -117,7 +117,7 @@ describe('racha', () => {
 
 describe('mascota', () => {
   it('las barras bajan con los días pero nunca por debajo de 0', () => {
-    const pet = { species: 'gato' as const, name: null, carino: 50, conversacion: 20, diversion: 5, xp: 0, decayedTo: '2026-11-01' };
+    const pet = { species: 'gato' as const, name: null, carino: 50, conversacion: 20, diversion: 5, xp: 0, wearing: {}, decayedTo: '2026-11-01' };
     const p = decayPet(pet, '2026-11-03');
     expect(p).toMatchObject({ carino: 26, conversacion: 0, diversion: 0, decayedTo: '2026-11-03' });
   });
@@ -189,5 +189,99 @@ describe('contenido', () => {
   it('la pregunta del día es la misma para los dos y cambia cada día', () => {
     expect(questionOfDay('pareja1', '2026-11-03').id).toBe(questionOfDay('pareja1', '2026-11-03').id);
     expect(questionOfDay('pareja1', '2026-11-03').id).not.toBe(questionOfDay('pareja1', '2026-11-04').id);
+  });
+});
+
+describe('nuevas interacciones', () => {
+  const d = '2026-11-01';
+  it('cuidados: una vez al día por persona y cuidado, y cuentan para la racha', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'pet_care', action: 'jugar' }),
+        ev('a', d, { type: 'pet_care', action: 'jugar' }),
+        ev('b', d, { type: 'pet_care', action: 'jugar' }),
+      ],
+      ctx,
+    );
+    expect(s.care[d].jugar).toEqual(['a', 'b']);
+    expect(s.pet!.diversion).toBe(86); // 50 + 18 + 18
+    expect(s.streak.current).toBe(1);
+  });
+  it('regalo diario: uno por persona y día, igual en los dos móviles', () => {
+    const events = [...paired(d), ev('a', d, { type: 'daily_gift' }), ev('a', d, { type: 'daily_gift' })];
+    const s1 = reduceAll(events, ctx);
+    const s2 = reduceAll(events, ctx);
+    expect(Object.keys(s1.dailyGifts[d])).toEqual(['a']);
+    expect(s1.chispas).toBe(s2.chispas);
+    expect(s1.chispas).toBeGreaterThanOrEqual(5);
+    expect(s1.chispas).toBeLessThanOrEqual(15);
+  });
+  it('accesorios: hay que tenerlos y van en su sitio', () => {
+    const many = Array.from({ length: 4 }, () => ev('a', d, { type: 'note', text: 'hola' })); // 16 chispas
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ...many,
+        ev('a', d, { type: 'wear', slot: 'cabeza', itemId: 'lazo' }), // aún no lo tiene
+        ev('a', d, { type: 'buy', itemId: 'lazo' }),
+        ev('a', d, { type: 'wear', slot: 'cara', itemId: 'lazo' }), // sitio equivocado
+        ev('a', d, { type: 'wear', slot: 'cabeza', itemId: 'lazo' }),
+        ev('a', d, { type: 'place', slot: 'habitacion.0', itemId: 'lazo' }), // no va en el hogar
+      ],
+      ctx,
+    );
+    expect(s.pet!.wearing).toEqual({ cabeza: 'lazo' });
+    expect(s.placed).toEqual({});
+  });
+  it('reacciones: solo tras contestar los dos', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'answer', questionId: 'd01', text: 'x' }),
+        ev('a', d, { type: 'answer_react', answerDay: d, emoji: '😍' }), // b aún no ha contestado
+        ev('b', d, { type: 'answer', questionId: 'd01', text: 'y' }),
+        ev('a', d, { type: 'answer_react', answerDay: d, emoji: '😍' }),
+      ],
+      ctx,
+    );
+    expect(s.reactions[d]).toEqual({ a: '😍' });
+  });
+  it('juegos: una respuesta por ronda', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'game_answer', gameId: 'prefieres', roundId: 'p1', choice: 'a' }),
+        ev('a', d, { type: 'game_answer', gameId: 'prefieres', roundId: 'p1', choice: 'b' }),
+        ev('b', d, { type: 'game_answer', gameId: 'prefieres', roundId: 'p1', choice: 'a' }),
+      ],
+      ctx,
+    );
+    expect(s.games['prefieres:p1']).toEqual({ a: 'a', b: 'a' });
+  });
+  it('listas: añadir, marcar y borrar', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'list_add', listId: 'viajes', itemId: 'i1', text: ' Lisboa ' }),
+        ev('b', d, { type: 'list_toggle', itemId: 'i1', done: true }),
+        ev('a', d, { type: 'list_add', listId: 'pelis', itemId: 'i2', text: 'Amélie' }),
+        ev('a', d, { type: 'list_remove', itemId: 'i2' }),
+      ],
+      ctx,
+    );
+    expect(s.lists).toMatchObject([{ id: 'i1', text: 'Lisboa', done: true }]);
+    expect(s.chispas).toBe(5);
+  });
+  it('dibujos: rechaza trazos con caracteres raros', () => {
+    const s = reduceAll(
+      [
+        ...paired(d),
+        ev('a', d, { type: 'doodle', paths: 'M10 10 L20 20', color: '#FF7A6B' }),
+        ev('a', d, { type: 'doodle', paths: '<script>', color: '#FF7A6B' }),
+      ],
+      ctx,
+    );
+    expect(s.notes.map((n) => n.kind)).toEqual(['doodle']);
   });
 });

@@ -1,14 +1,17 @@
 import { randomUUID } from 'expo-crypto';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
+import { DoodleView, MoodJar } from '@/components/couple';
 import { Button, Card, Chip, DateInput, Input, Row, Screen, SectionTitle, Txt } from '@/components/ui';
 import { moodMeta, MOODS } from '@/content/moods';
+import { TOUCH_EMOJI } from '@/content/touches';
 import { useCouple } from '@/data/hooks';
 import { requestLocationPermission, shareMyLocation } from '@/data/location';
 import { useApp } from '@/data/store';
-import { addDays, daysBetween, daysTogether, nextYearly } from '@/game/dates';
+import { daysBetween, daysTogether, nextYearly } from '@/game/dates';
+import type { MoodKey } from '@/game/types';
 import { distanceStatus } from '@/game/distance';
 import { useT } from '@/i18n';
 import { fonts, radius, space, useColors } from '@/theme';
@@ -56,7 +59,10 @@ export default function Us() {
     .sort((a, b) => a.next.inDays - b.next.inDays);
 
   const notes = [...state.notes].reverse().slice(0, 30);
-  const jarDays = Array.from({ length: 14 }, (_, i) => addDays(today, -13 + i));
+  // Todas las bolitas del tarro, en orden de días
+  const jar: MoodKey[] = Object.keys(state.moods)
+    .sort()
+    .flatMap((d) => Object.values(state.moods[d]));
 
   return (
     <Screen>
@@ -102,20 +108,20 @@ export default function Us() {
         {partnerMood ? `${moodMeta(partnerMood).emoji} ${t.us.moods[partnerMood]}` : t.us.moodNone}
       </Txt>
       <Card tone="alt">
-        <Txt variant="bodyBold">🫙 {t.us.moodJar}</Txt>
-        {[me, partner].filter(Boolean).map((uid) => (
-          <Row key={uid} gap={2}>
-            <Txt variant="small" style={{ width: 56 }} numberOfLines={1}>
-              {uid === me ? t.common.you : partnerName}
-            </Txt>
-            {jarDays.map((d) => {
-              const m = state.moods[d]?.[uid!];
-              return (
-                <View key={d} style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: m ? moodMeta(m).color : c.border }} />
-              );
-            })}
-          </Row>
-        ))}
+        <Row gap={space.md}>
+          <MoodJar moods={jar} height={130} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Txt variant="bodyBold">🫙 {t.us.moodJar}</Txt>
+            {MOODS.filter((m) => jar.includes(m.key)).map((m) => (
+              <Row key={m.key} gap={6}>
+                <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: m.color }} />
+                <Txt variant="small">
+                  {t.us.moods[m.key]} · {jar.filter((j) => j === m.key).length}
+                </Txt>
+              </Row>
+            ))}
+          </View>
+        </Row>
       </Card>
 
       {/* Estado manual */}
@@ -134,14 +140,25 @@ export default function Us() {
       {/* Notas */}
       <SectionTitle>{t.us.noteTitle}</SectionTitle>
       <Input value={note} onChangeText={setNote} placeholder={t.us.notePh} multiline maxLength={280} />
-      <Button
-        title={t.common.send}
-        disabled={!note.trim()}
-        onPress={async () => {
-          await publish({ type: 'note', text: note.trim() });
-          setNote('');
-        }}
-      />
+      <Row>
+        <Button style={{ flex: 1 }} variant="secondary" title={`✏️ ${t.doodle.button}`} onPress={() => router.push('/doodle')} />
+        <Button
+          style={{ flex: 2 }}
+          title={t.common.send}
+          disabled={!note.trim()}
+          onPress={async () => {
+            await publish({ type: 'note', text: note.trim() });
+            setNote('');
+          }}
+        />
+      </Row>
+      <Card tone="lavender" onPress={() => router.push('/lists')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt variant="h3">📝 {t.lists.title}</Txt>
+          <Txt variant="bodyBold">{state.lists.filter((i) => !i.done).length} ›</Txt>
+        </Row>
+        <Txt variant="muted">{t.lists.subtitle}</Txt>
+      </Card>
       <SectionTitle>{t.us.notesTitle}</SectionTitle>
       {notes.length === 0 ? <Txt variant="muted">{t.us.noNotes}</Txt> : null}
       {notes.map((n) => {
@@ -159,9 +176,15 @@ export default function Us() {
               borderWidth: 1,
               borderColor: c.border,
             }}>
-            <Txt>
-              {n.kind === 'touch' ? (mineNote ? `💗 ${t.us.youTouched}` : `💗 ${fmt(t.us.touched, { name: partnerName })}`) : n.text}
-            </Txt>
+            {n.kind === 'doodle' && n.paths ? (
+              <DoodleView paths={n.paths} color={n.color ?? '#5B4636'} size={150} />
+            ) : (
+              <Txt>
+                {n.kind === 'touch'
+                  ? `${TOUCH_EMOJI[n.touchKind ?? 'miss_you']} ${t.touches.kinds[n.touchKind ?? 'miss_you']}`
+                  : n.text}
+              </Txt>
+            )}
             <Txt variant="small" color={c.textMuted}>
               {new Date(n.at).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
             </Txt>

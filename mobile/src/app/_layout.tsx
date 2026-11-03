@@ -100,6 +100,10 @@ function AppNavigator() {
           <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
           <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
           <Stack.Screen name="gift-letter" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="game/[id]" />
+          <Stack.Screen name="doodle" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="lists" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="widgets" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
       {paired && hatchSeen ? <PartnerToast /> : null}

@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { itemById } from '@/game/catalog';
 import { petStage } from '@/game/rules';
 import type { Pet, PetSpecies, PetStage } from '@/game/types';
 
@@ -85,7 +86,10 @@ export function PetView({
     <View style={{ width: size * 1.3, height: size * 1.15, alignItems: 'center', justifyContent: 'flex-end' }}>
       <Animated.View style={[{ alignItems: 'center' }, style]}>
         {stage === 'leyenda' ? <Text style={{ fontSize: fontSize * 0.35, marginBottom: -fontSize * 0.15 }}>👑</Text> : null}
-        <Text style={{ fontSize, lineHeight: fontSize * 1.15 }}>{emoji}</Text>
+        <View>
+          <Text style={{ fontSize, lineHeight: fontSize * 1.15 }}>{emoji}</Text>
+          {stage !== 'huevo' && pet ? <Accessories wearing={pet.wearing ?? {}} size={fontSize} /> : null}
+        </View>
       </Animated.View>
       {/* Sombra */}
       <View style={{ width: fontSize * 0.7, height: 10, borderRadius: 10, backgroundColor: 'rgba(91,70,54,0.12)', marginTop: -6 }} />
@@ -95,5 +99,32 @@ export function PetView({
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** Accesorios superpuestos (provisional: emojis colocados sobre la mascota). */
+function Accessories({ wearing, size }: { wearing: Pet['wearing']; size: number }) {
+  const head = wearing.cabeza && itemById(wearing.cabeza)?.emoji;
+  const face = wearing.cara && itemById(wearing.cara)?.emoji;
+  const neck = wearing.cuello && itemById(wearing.cuello)?.emoji;
+  const box = { position: 'absolute' as const, left: 0, right: 0, alignItems: 'center' as const };
+  return (
+    <>
+      {head ? (
+        <View style={[box, { top: -size * 0.36 }]} pointerEvents="none">
+          <Text style={{ fontSize: size * 0.44 }}>{head}</Text>
+        </View>
+      ) : null}
+      {face ? (
+        <View style={[box, { top: size * 0.3 }]} pointerEvents="none">
+          <Text style={{ fontSize: size * 0.4 }}>{face}</Text>
+        </View>
+      ) : null}
+      {neck ? (
+        <View style={[box, { top: size * 0.78 }]} pointerEvents="none">
+          <Text style={{ fontSize: size * 0.32 }}>{neck}</Text>
+        </View>
+      ) : null}
+    </>
   );
 }

@@ -1,6 +1,15 @@
 import { itemById, ZONES, type ZoneId } from './catalog';
 import { addDays, daysBetween, monthKey, weekStart, type DayKey } from './dates';
-import { BOTH_ANSWERED_BONUS, coupleLevel, DAILY_DECAY, REWARDS, STREAK_MILESTONES, type ActivityKind } from './rules';
+import {
+  BOTH_ANSWERED_BONUS,
+  CARE_BARS,
+  coupleLevel,
+  DAILY_DECAY,
+  dailyGiftAmount,
+  REWARDS,
+  STREAK_MILESTONES,
+  type ActivityKind,
+} from './rules';
 import type { CoupleEvent, CoupleState, Pet, ReducerContext, Streak, UserId } from './types';
 
 const MAX_NOTES = 300;
@@ -28,9 +37,17 @@ export function initialState(): CoupleState {
     dates: [],
     meetOn: null,
     distance: { consent: {}, paused: {}, km: null, at: null },
+    care: {},
+    dailyGifts: {},
+    reactions: {},
+    games: {},
+    lists: [],
     lastEvent: null,
   };
 }
+
+const MAX_LIST_ITEMS = 200;
+const MAX_DOODLE = 6000;
 
 /** Aplica el desgaste diario de las barras hasta `toDay` (sin pasarse nunca de 0). */
 export function decayPet(pet: Pet, toDay: DayKey): Pet {
@@ -158,6 +175,7 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
         conversacion: 50,
         diversion: 50,
         xp: 0,
+        wearing: {},
         decayedTo: ev.day,
       },
       lastEvent: ev,
@@ -215,9 +233,95 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
     case 'touch': {
       const text = ev.type === 'note' ? ev.text.trim().slice(0, 280) : undefined;
       if (ev.type === 'note' && !text) return s;
-      const notes = [...s.notes, { id: ev.id, by, at: ev.at, kind: ev.type, text }].slice(-MAX_NOTES);
+      const touchKind = ev.type === 'touch' ? (ev.kind ?? 'miss_you') : undefined;
+      const notes = [...s.notes, { id: ev.id, by, at: ev.at, kind: ev.type, text, touchKind }].slice(-MAX_NOTES);
       return activity({ ...s, notes }, by, ev.day, ev.type, ctx);
     }
+
+    case 'doodle': {
+      if (!ev.paths || ev.paths.length > MAX_DOODLE || !/^[MLml0-9 .,-]+$/.test(ev.paths)) return s;
+      const color = /^#[0-9a-fA-F]{6}$/.test(ev.color) ? ev.color : '#5B4636';
+      const notes = [...s.notes, { id: ev.id, by, at: ev.at, kind: 'doodle' as const, paths: ev.paths, color }].slice(-MAX_NOTES);
+      return activity({ ...s, notes }, by, ev.day, 'doodle', ctx);
+    }
+
+    case 'pet_care': {
+      if (!s.pet || !CARE_BARS[ev.action]) return s;
+      const day = s.care[ev.day] ?? {};
+      const who = day[ev.action] ?? [];
+      if (who.includes(by)) return s; // cada cuidado, una vez al día por persona
+      const boost = CARE_BARS[ev.action];
+      s = {
+        ...s,
+        care: { ...s.care, [ev.day]: { ...day, [ev.action]: [...who, by] } },
+        pet: {
+          ...s.pet,
+          carino: clamp(s.pet.carino + (boost.carino ?? 0)),
+          conversacion: clamp(s.pet.conversacion + (boost.conversacion ?? 0)),
+          diversion: clamp(s.pet.diversion + (boost.diversion ?? 0)),
+        },
+      };
+      return activity(s, by, ev.day, 'care', ctx);
+    }
+
+    case 'wear': {
+      if (!s.pet) return s;
+      const wearing = { ...s.pet.wearing };
+      if (ev.itemId === null) delete wearing[ev.slot];
+      else {
+        const item = itemById(ev.itemId);
+        if (!item || item.slot !== ev.slot || !s.inventory.includes(item.id)) return s;
+        wearing[ev.slot] = item.id;
+      }
+      return { ...s, pet: { ...s.pet, wearing } };
+    }
+
+    case 'daily_gift': {
+      const day = s.dailyGifts[ev.day] ?? {};
+      if (day[by] !== undefined) return s;
+      const amount = dailyGiftAmount(ev.id);
+      return {
+        ...s,
+        dailyGifts: { ...s.dailyGifts, [ev.day]: { ...day, [by]: amount } },
+        chispas: s.chispas + amount,
+        earned: s.earned + amount,
+      };
+    }
+
+    case 'answer_react': {
+      const partner = s.members.find((m) => m !== by);
+      const answers = s.answers[ev.answerDay];
+      // Solo se reacciona a una respuesta del otro, y después de haber contestado tú.
+      if (!partner || !answers?.[partner] || !answers[by]) return s;
+      const emoji = [...ev.emoji].slice(0, 2).join('');
+      const day = s.reactions[ev.answerDay] ?? {};
+      s = { ...s, reactions: { ...s.reactions, [ev.answerDay]: { ...day, [by]: emoji } } };
+      return activity(s, by, ev.day, 'react', ctx);
+    }
+
+    case 'game_answer': {
+      const key = `${ev.gameId}:${ev.roundId}`;
+      const round = s.games[key] ?? {};
+      if (round[by] !== undefined) return s;
+      s = { ...s, games: { ...s.games, [key]: { ...round, [by]: ev.choice.slice(0, 64) } } };
+      return activity(s, by, ev.day, 'game', ctx);
+    }
+
+    case 'list_add': {
+      const text = ev.text.trim().slice(0, 120);
+      if (!text || s.lists.some((i) => i.id === ev.itemId) || s.lists.length >= MAX_LIST_ITEMS) return s;
+      return { ...s, lists: [...s.lists, { id: ev.itemId, listId: ev.listId, text, done: false, by, at: ev.at }] };
+    }
+
+    case 'list_toggle': {
+      const item = s.lists.find((i) => i.id === ev.itemId);
+      if (!item || item.done === ev.done) return s;
+      s = { ...s, lists: s.lists.map((i) => (i.id === ev.itemId ? { ...i, done: ev.done } : i)) };
+      return ev.done ? activity(s, by, ev.day, 'list_done', ctx) : s;
+    }
+
+    case 'list_remove':
+      return { ...s, lists: s.lists.filter((i) => i.id !== ev.itemId) };
 
     case 'mood': {
       const day = s.moods[ev.day] ?? {};
@@ -232,8 +336,8 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
       const item = itemById(ev.itemId);
       if (!item || item.reward || s.inventory.includes(item.id)) return s;
       if (item.premium && !ctx.premium) return s;
-      const zone = ZONES.find((z) => z.id === item.zone)!;
-      if (coupleLevel(s.earned).level < zone.minLevel) return s;
+      const zone = ZONES.find((z) => z.id === item.zone);
+      if (zone && coupleLevel(s.earned).level < zone.minLevel) return s;
       if (s.chispas < item.price) return s;
       return { ...s, chispas: s.chispas - item.price, inventory: [...s.inventory, item.id] };
     }
@@ -248,6 +352,7 @@ export function reduce(state: CoupleState, ev: CoupleEvent, ctx: ReducerContext)
       }
       const item = itemById(ev.itemId);
       if (!item || !s.inventory.includes(item.id)) return s;
+      if (item.slot) return s; // los accesorios se ponen en la mascota, no en el hogar
       if (!item.reward && item.zone !== zone) return s;
       for (const [k, v] of Object.entries(placed)) if (v === item.id) delete placed[k];
       placed[ev.slot] = item.id;

@@ -51,3 +51,61 @@ comparativas de 2026, centrada en qué piden los usuarios y de qué se quejan.
 - [Apps para parejas — Widget Club](https://widget-club.com/es/article/recommend-apps-couple)
 
 Nota: varias comparativas las publican fabricantes de apps de pareja; los porcentajes son orientativos.
+
+---
+
+# Referencias principales: Couple Joy y Widgetable
+
+## Couple Joy (4,9★, ~40 mil valoraciones)
+
+**Estilo:** limpio, con tarjetas y efecto cristal ("Liquid Glass"); avatares de la pareja con el
+ánimo puesto encima; banners de oferta con cuenta atrás; estados vacíos animados.
+
+| Función | En Nido |
+| --- | --- |
+| Pregunta diaria + chat sobre la respuesta, recordatorio si el otro no ha contestado | ✅ pregunta + reacciones con emoji (chat: pendiente) |
+| Juegos: ¿Qué prefieres?, ¿Quién es más probable?, Yo nunca, De acuerdo o no, con resultado de coincidencias | ✅ los cuatro (el último, Premium) |
+| Retos de dibujo | ✅ dibujos que llegan a tu pareja |
+| Racha con reparación (de pago, 0,99–3,99 $) | ✅ salvavidas gratis (1/mes) y Premium (1/semana), sin cobrar por día |
+| Historias de 24 h (foto, texto, dibujo) con reacciones | ⏳ necesita subir fotos (Supabase Storage) |
+| Diario de recuerdos y mapa de pareja | ⏳ mismo motivo |
+| Notas compartidas: viajes, compra, lista de deseos | ✅ listas compartidas (planes, viajes, pelis, compra) |
+| Widgets: distancia, días juntos, cuenta atrás, último mensaje | ✅ vista previa; nativos pendientes |
+
+**Quejas:** la versión gratis parece "una demo" (≈9 sets de preguntas), imágenes generadas con IA en
+"Our Dream Home", faltan fotos en el chat de respuestas.
+
+## Widgetable (4,8★, ~500 mil valoraciones en Google Play)
+
+**Estilo:** pastel, colorido, mascotas de dibujo animado, metáforas físicas (tarro de ánimos con
+bolitas, semillas, huevo que eclosiona), animación a pantalla completa en cada logro, widgets con
+colores, fuentes y estilos de marco personalizables.
+
+| Función | En Nido |
+| --- | --- |
+| Mascota compartida: comer, bañar, beber | ✅ comer, bañar, **jugar y dormir** (lo que piden sus reseñas) |
+| Disfraces de temporada y muebles | ✅ armario (cabeza, cara, cuello) + hogar con 3 zonas |
+| Widget "Miss you" con love bombs y contador | ✅ 5 toques (te echo de menos, abrazo, beso, buenos días, buenas noches) + contador diario |
+| Mood bubble y tarro de ánimos | ✅ tarro con bolitas de colores |
+| Pin It: dibujos, emojis o texto en la pantalla del otro | ✅ notas y dibujos (al widget cuando sea nativo) |
+| Paquete de regalo diario | ✅ regalo diario de chispas, sin anuncios |
+| Distancia, estado, sueño | ✅ distancia y estado (sueño: pendiente) |
+| Planta / jardín que crece | 🟡 jardín como zona del hogar; planta propia pendiente |
+| Estilos de widget | ✅ minimalista, ilustrado y color (vista previa) |
+
+**Quejas que evitamos a propósito:** anuncios largos (hasta 100 s), comida de la mascota limitada por
+anuncios, esperas de 24 h para el huevo, encuestas para ganar monedas, widgets que se quedan en negro.
+
+## Pendiente tras esta comparativa
+
+1. Fotos: historias de 24 h, foto al widget del otro, diario de recuerdos y mapa (Supabase Storage).
+2. Ilustraciones propias de la mascota (ahora emojis): especie × etapa × expresión, con capas para accesorios.
+3. Widgets nativos con estilos.
+4. Chat sobre la respuesta del día y recordatorio al otro.
+
+Fuentes: [Couple Joy — App Store](https://apps.apple.com/us/app/couple-joy-relationship-app/id1624758651),
+[Couple Joy — screensdesign](https://screensdesign.com/showcase/couple-joy-relationship-app),
+[Couple Joy — WhistleOut](https://www.whistleout.com/CellPhones/Apps/couple-joy-relationship-app),
+[Widgetable — App Store](https://apps.apple.com/us/app/widgetable-%EC%A0%88%EC%B9%9C-%EC%BB%A4%ED%94%8C/id1641107226),
+[Widgetable — screensdesign](https://screensdesign.com/showcase/widgetable-besties-couples),
+[Widgetable — AppGoblin](https://appgoblin.info/apps/com.widgetable.theme.android).

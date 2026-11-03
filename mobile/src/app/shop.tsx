@@ -1,11 +1,13 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Badge, Button, Card, Row, Screen, SectionTitle, Txt } from '@/components/ui';
+import { PetView } from '@/components/pet';
+import { Badge, Button, Card, Chip, Row, Screen, SectionTitle, Txt } from '@/components/ui';
 import { useCouple } from '@/data/hooks';
 import { useApp } from '@/data/store';
-import { ITEMS, itemById, slotId, ZONES, type ZoneId } from '@/game/catalog';
+import { ITEMS, itemById, slotId, ZONES, type Item, type ZoneId } from '@/game/catalog';
+import type { AccessorySlot } from '@/game/types';
 import { coupleLevel } from '@/game/rules';
 import { useT } from '@/i18n';
 import { radius, space, useColors } from '@/theme';
@@ -16,13 +18,16 @@ export default function Shop() {
   const { state } = useCouple();
   const premium = useApp((s) => s.premium);
   const publish = useApp((s) => s.publish);
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'hogar' | 'mascota'>(params.tab === 'mascota' ? 'mascota' : 'hogar');
   const [zone, setZone] = useState<ZoneId>('habitacion');
   const [slot, setSlot] = useState<string | null>(null);
   const level = coupleLevel(state.earned).level;
   const zoneMeta = ZONES.find((z) => z.id === zone)!;
   const unlocked = level >= zoneMeta.minLevel;
-  const owned = ITEMS.filter((i) => state.inventory.includes(i.id) && (i.zone === zone || i.reward));
+  const owned = ITEMS.filter((i) => state.inventory.includes(i.id) && !i.slot && (i.zone === zone || i.reward));
   const forSale = ITEMS.filter((i) => i.zone === zone && !i.reward);
+
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -32,7 +37,15 @@ export default function Shop() {
       </Row>
       <Txt variant="muted">{t.shop.subtitle}</Txt>
       <Txt variant="h3">✨ {state.chispas} {t.home.chispas} · {fmt(t.home.level, { n: level })}</Txt>
+      <Row>
+        <Chip label={`🏡 ${t.wardrobe.homeTab}`} selected={tab === 'hogar'} onPress={() => setTab('hogar')} />
+        <Chip label={`👒 ${t.wardrobe.tab}`} selected={tab === 'mascota'} onPress={() => setTab('mascota')} />
+      </Row>
 
+      {tab === 'mascota' ? (
+        <Wardrobe />
+      ) : (
+      <>
       <Row>
         {ZONES.map((z) => (
           <Pressable
@@ -138,7 +151,10 @@ export default function Shop() {
         </>
       )}
 
-      {state.inventory.some((id) => itemById(id)?.reward) ? (
+      </>
+      )}
+
+      {tab === 'hogar' && state.inventory.some((id) => itemById(id)?.reward) ? (
         <>
           <SectionTitle>{t.shop.rewards}</SectionTitle>
           <Row style={{ flexWrap: 'wrap' }}>
@@ -152,5 +168,73 @@ export default function Shop() {
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/** Armario de la mascota: accesorios por zona del cuerpo (como los disfraces de Widgetable). */
+function Wardrobe() {
+  const { t, fmt, locale } = useT();
+  const c = useColors();
+  const { state } = useCouple();
+  const premium = useApp((s) => s.premium);
+  const publish = useApp((s) => s.publish);
+  const pet = state.pet!;
+  const slots: AccessorySlot[] = ['cabeza', 'cara', 'cuello'];
+
+  const row = (i: Item) => {
+    const have = state.inventory.includes(i.id);
+    const wearing = pet.wearing?.[i.slot!] === i.id;
+    const locked = i.premium && !premium;
+    const affordable = state.chispas >= i.price;
+    return (
+      <Card key={i.id}>
+        <Row gap={space.md}>
+          <Text style={{ fontSize: 34 }}>{i.emoji}</Text>
+          <View style={{ flex: 1 }}>
+            <Row>
+              <Txt variant="bodyBold">{i.name[locale]}</Txt>
+              {i.premium ? <Badge label={t.common.premium} /> : null}
+            </Row>
+            <Txt variant="muted">{have ? (wearing ? t.wardrobe.wearing : t.shop.owned) : `✨ ${i.price}`}</Txt>
+          </View>
+          {have ? (
+            <Button
+              variant={wearing ? 'secondary' : 'primary'}
+              title={wearing ? t.wardrobe.takeOff : t.wardrobe.wear}
+              onPress={() => publish({ type: 'wear', slot: i.slot!, itemId: wearing ? null : i.id })}
+              style={{ minHeight: 40, paddingHorizontal: space.md }}
+            />
+          ) : locked ? (
+            <Button variant="secondary" title={t.common.premium} onPress={() => router.push('/premium')} />
+          ) : (
+            <Button
+              variant={affordable ? 'primary' : 'secondary'}
+              disabled={!affordable}
+              title={affordable ? t.shop.buy : t.shop.notEnough}
+              onPress={() => publish({ type: 'buy', itemId: i.id })}
+              style={{ minHeight: 40, paddingHorizontal: space.md }}
+            />
+          )}
+        </Row>
+      </Card>
+    );
+  };
+
+  return (
+    <>
+      <Card tone="lavender" style={{ alignItems: 'center' }}>
+        <PetView pet={pet} size={140} />
+        <Txt variant="h3">{fmt(t.wardrobe.title, { name: pet.name ?? t.pet.unnamed })}</Txt>
+      </Card>
+      {slots.map((slot) => (
+        <View key={slot} style={{ gap: space.sm }}>
+          <SectionTitle>{t.wardrobe.slots[slot]}</SectionTitle>
+          {ITEMS.filter((i) => i.slot === slot).map(row)}
+        </View>
+      ))}
+      <Txt variant="small" center color={c.textMuted}>
+        {t.shop.subtitle}
+      </Txt>
+    </>
   );
 }

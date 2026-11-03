@@ -20,6 +20,11 @@ momentos especiales. Sin anuncios y con una sola suscripción para los dos.
 | Contador de días, cuenta atrás para veros, aniversario, cumpleaños y fechas propias | ✅ |
 | Distancia aproximada: doble consentimiento, mutua, redondeada, pausable, sin coordenadas guardadas | ✅ |
 | Reto del día | ✅ |
+| Juegos para dos: ¿Qué prefieres?, ¿Quién es más probable?, Yo nunca, De acuerdo o no | ✅ |
+| Cuidar a la mascota (comer, bañar, jugar, dormir) y armario de accesorios | ✅ |
+| 5 "love bombs" con contador, dibujos, reacciones a la respuesta, regalo diario | ✅ |
+| Listas compartidas (planes, viajes, pelis, compra) y tarro de ánimos | ✅ |
+| Galería de widgets con 3 estilos | 🟡 (vista previa; nativos pendientes) |
 | Regalos: catálogo + "Carta que se abre" con vista previa | 🟡 (falta la web para compartir) |
 | Muro Premium (diseño); pagos con RevenueCat | 🟡 (sin pagos reales) |
 | Español / inglés, modo claro / noche | ✅ |
@@ -49,7 +54,7 @@ Sin configurar nada arranca en **modo demo**: todo se guarda en el móvil y tu p
 ```
 mobile/     App Expo (React Native) — ver mobile/README.md
 supabase/   Migraciones SQL: parejas, eventos, RLS, emparejamiento, distancia, borrado (RGPD)
-docs/       Investigación de competencia y decisiones
+docs/       Investigación de competencia (incluye Couple Joy y Widgetable) y decisiones
 ```
 
 ## Siguientes pasos

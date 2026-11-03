@@ -28,7 +28,7 @@ export function PartnerToast() {
     if (seenSeq === 0) return null;
     for (let i = events.length - 1; i >= 0 && events[i].seq > seenSeq; i--) {
       const e = events[i];
-      if (e.by === partner && ['touch', 'note', 'answer', 'mood'].includes(e.type)) return e;
+      if (e.by === partner && ['touch', 'note', 'answer', 'mood', 'doodle', 'answer_react'].includes(e.type)) return e;
     }
     return null;
   }, [events, seenSeq, partner]);
@@ -47,7 +47,9 @@ export function PartnerToast() {
 
   if (!latest) return null;
   let text = '';
-  if (latest.type === 'touch') text = fmt(t.home.partnerTouch, { name: partnerName });
+  if (latest.type === 'touch') text = fmt(t.touches.received[latest.kind ?? 'miss_you'], { name: partnerName });
+  else if (latest.type === 'doodle') text = `✏️ ${fmt(t.doodle.from, { name: partnerName })}`;
+  else if (latest.type === 'answer_react') text = fmt(t.question.reacted, { name: partnerName, emoji: latest.emoji });
   else if (latest.type === 'note') text = fmt(t.home.partnerNote, { name: partnerName, text: latest.text });
   else if (latest.type === 'answer') text = `${partnerName} ✍️ ${t.question.title}`;
   else if (latest.type === 'mood') text = `${partnerName} ${moodMeta(latest.mood).emoji} ${t.us.moods[latest.mood]}`;
