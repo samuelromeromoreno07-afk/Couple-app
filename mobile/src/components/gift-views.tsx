@@ -13,9 +13,9 @@ import { Icon } from './icons';
  * Cómo se vive cada regalo al abrirlo. Es la misma experiencia que tendrá la
  * web de regalos (que se abre con un enlace sin tener la app).
  */
-const INK = '#2E1F3A';
-const CREAM = '#FFF6EC';
-const line = { borderWidth: stroke.line, borderColor: INK };
+const INK = '#2A0F1F';
+const CREAM = '#FFF6F0';
+const line = { borderWidth: stroke.line, borderColor: 'rgba(42,15,31,0.12)' };
 
 export function GiftView({
   data,
@@ -104,7 +104,7 @@ function Letter({ data, from }: { data: Extract<GiftData, { template: 'carta' }>
         onLongPress={breakSeal}
         style={{ width: 300, height: 200 }}>
         <Animated.View style={letterStyle}>
-          <View style={{ width: 300, height: 200, borderRadius: radius.md, backgroundColor: '#FFD6CE', ...line, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 16 }}>
+          <View style={{ width: 300, height: 200, borderRadius: radius.md, backgroundColor: '#FBE3E9', ...line, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 16 }}>
             <T bold size={20}>
               {data.to}
             </T>
@@ -112,7 +112,7 @@ function Letter({ data, from }: { data: Extract<GiftData, { template: 'carta' }>
         </Animated.View>
         <Animated.View
           style={[
-            { position: 'absolute', top: 0, left: 0, right: 0, height: 100, backgroundColor: '#FF7A66', ...line, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, transformOrigin: 'top' },
+            { position: 'absolute', top: 0, left: 0, right: 0, height: 100, backgroundColor: '#D9577F', ...line, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, transformOrigin: 'top' },
             flapStyle,
           ]}
         />
@@ -131,7 +131,7 @@ function Album({ data }: { data: Extract<GiftData, { template: 'album' }> }) {
   const { t, fmt } = useT();
   const [page, setPage] = useState(0);
   const p = data.pages[page];
-  const tones = ['#CDBEFF', '#93E2C3', '#FFD36E', '#BFE4FF', '#FF9C8C'];
+  const tones = ['#D9CCF2', '#BFE3CF', '#F2C46D', '#CFE2F4', '#F2B8C6'];
   return (
     <View style={{ gap: 12 }}>
       <T size={24} bold center>
@@ -198,18 +198,18 @@ function Cake({ data }: { data: Extract<GiftData, { template: 'tarta' }> }) {
                 accessibilityLabel={`${t.giftFlow.tarta.candles} ${i + 1}`}
                 onPress={() => lit && setOut([...out, i])}
                 style={{ alignItems: 'center', width: 22 }}>
-                <View style={{ width: 14, height: 20, borderRadius: 10, backgroundColor: lit ? '#FFD36E' : 'transparent', borderWidth: lit ? 2 : 0, borderColor: INK, marginBottom: 2 }} />
-                <View style={{ width: 10, height: 34, backgroundColor: i % 2 ? '#CDBEFF' : '#93E2C3', ...line, borderWidth: 2 }} />
+                <View style={{ width: 14, height: 20, borderRadius: 10, backgroundColor: lit ? '#F2C46D' : 'transparent', borderWidth: lit ? 2 : 0, borderColor: 'rgba(42,15,31,0.12)', marginBottom: 2 }} />
+                <View style={{ width: 10, height: 34, backgroundColor: i % 2 ? '#D9CCF2' : '#BFE3CF', ...line, borderWidth: 1 }} />
               </Pressable>
             );
           })}
         </View>
         {/* Pisos */}
-        <View style={{ width: 230, height: 70, backgroundColor: '#FF9C8C', ...line, borderRadius: 18 }}>
-          <View style={{ position: 'absolute', top: 10, left: 0, right: 0, height: 12, backgroundColor: CREAM, borderTopWidth: 2, borderBottomWidth: 2, borderColor: INK }} />
+        <View style={{ width: 230, height: 70, backgroundColor: '#F2B8C6', ...line, borderRadius: 18 }}>
+          <View style={{ position: 'absolute', top: 10, left: 0, right: 0, height: 12, backgroundColor: CREAM, borderTopWidth: 2, borderBottomWidth: 2, borderColor: 'rgba(42,15,31,0.12)' }} />
         </View>
-        <View style={{ width: 280, height: 80, marginTop: -4, backgroundColor: '#FFD36E', ...line, borderRadius: 20 }}>
-          <View style={{ position: 'absolute', top: 14, left: 0, right: 0, height: 12, backgroundColor: CREAM, borderTopWidth: 2, borderBottomWidth: 2, borderColor: INK }} />
+        <View style={{ width: 280, height: 80, marginTop: -4, backgroundColor: '#F2C46D', ...line, borderRadius: 20 }}>
+          <View style={{ position: 'absolute', top: 14, left: 0, right: 0, height: 12, backgroundColor: CREAM, borderTopWidth: 2, borderBottomWidth: 2, borderColor: 'rgba(42,15,31,0.12)' }} />
         </View>
         <View style={{ width: 320, height: 16, marginTop: -4, backgroundColor: '#DDA97A', ...line, borderRadius: 8 }} />
       </View>
@@ -269,7 +269,7 @@ function Scratch({ data }: { data: Extract<GiftData, { template: 'rasca' }> }) {
         accessibilityLabel={t.giftFlow.rasca.scratch}
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={() => setCleared(new Set(Array.from({ length: COLS * ROWS }, (_, i) => i)))}
-        style={{ width: '100%', aspectRatio: 1.6, borderRadius: radius.lg, ...line, overflow: 'hidden', backgroundColor: '#93E2C3', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        style={{ width: '100%', aspectRatio: 1.6, borderRadius: radius.lg, ...line, overflow: 'hidden', backgroundColor: '#BFE3CF', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
         <T size={13} bold center>
           {t.giftFlow.rasca.won.toUpperCase()}
         </T>
@@ -311,11 +311,11 @@ function OurMap({ data }: { data: Extract<GiftData, { template: 'mapa' }> }) {
       <T size={22} bold center>
         {data.title}
       </T>
-      <View style={{ aspectRatio: 1.1, borderRadius: radius.lg, ...line, overflow: 'hidden', backgroundColor: '#BFE4FF' }}>
+      <View style={{ aspectRatio: 1.1, borderRadius: radius.lg, ...line, overflow: 'hidden', backgroundColor: '#CFE2F4' }}>
         {/* Tierra y caminos */}
-        <View style={{ position: 'absolute', left: '-10%', top: '8%', width: '75%', height: '70%', borderRadius: 120, backgroundColor: '#93E2C3', ...line }} />
+        <View style={{ position: 'absolute', left: '-10%', top: '8%', width: '75%', height: '70%', borderRadius: 120, backgroundColor: '#BFE3CF', ...line }} />
         <View style={{ position: 'absolute', right: '-12%', bottom: '-10%', width: '70%', height: '60%', borderRadius: 140, backgroundColor: '#F2C9A0', ...line }} />
-        <View style={{ position: 'absolute', left: '10%', top: '50%', width: '80%', height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: INK, transform: [{ rotate: '-18deg' }] }} />
+        <View style={{ position: 'absolute', left: '10%', top: '50%', width: '80%', height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: 'rgba(42,15,31,0.12)', transform: [{ rotate: '-18deg' }] }} />
         {data.places.map((p, i) => {
           const [x, y] = spots[i % spots.length];
           const on = i === active;
@@ -326,7 +326,7 @@ function OurMap({ data }: { data: Extract<GiftData, { template: 'mapa' }> }) {
               accessibilityLabel={p.name}
               onPress={() => setActive(i)}
               style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, marginLeft: -18, marginTop: -36, alignItems: 'center' }}>
-              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: on ? '#FF7A66' : CREAM, ...line, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: on ? '#D9577F' : CREAM, ...line, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: fonts.titleBold, color: INK }}>{i + 1}</Text>
               </View>
               <View style={{ width: 3, height: 10, backgroundColor: INK }} />
@@ -349,7 +349,7 @@ function OurMap({ data }: { data: Extract<GiftData, { template: 'mapa' }> }) {
 /* ─────────────── Vales de amor ─────────────── */
 function Coupons({ data, redeemed, onRedeem }: { data: Extract<GiftData, { template: 'vales' }>; redeemed: number[]; onRedeem?: (i: number) => void }) {
   const { t } = useT();
-  const tones = ['#FFD36E', '#CDBEFF', '#93E2C3', '#BFE4FF', '#FF9C8C'];
+  const tones = ['#F2C46D', '#D9CCF2', '#BFE3CF', '#CFE2F4', '#F2B8C6'];
   return (
     <View style={{ gap: 12 }}>
       <T size={22} bold center>
@@ -365,7 +365,7 @@ function Coupons({ data, redeemed, onRedeem }: { data: Extract<GiftData, { templ
                 {c}
               </T>
             </View>
-            <View style={{ width: 0, borderLeftWidth: 2.5, borderStyle: 'dashed', borderColor: INK }} />
+            <View style={{ width: 0, borderLeftWidth: 2.5, borderStyle: 'dashed', borderColor: 'rgba(42,15,31,0.12)' }} />
             <View style={{ width: 104, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
               {used ? (
                 <Text style={{ fontFamily: fonts.bodyExtra, color: BLOCK_TEXT, fontSize: 13 }}>{t.giftFlow.vales.redeemed}</Text>
@@ -417,7 +417,7 @@ function Constellations({ data }: { data: Extract<GiftData, { template: 'constel
                 if (!on) setFound([...found, i]);
               }}
               style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, marginLeft: -22, marginTop: -22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="sparkle" size={on ? 34 : 24} color={on ? '#FFD36E' : '#F5EBDD'} fill={on ? '#FFD36E' : 'transparent'} strokeWidth={2} />
+              <Icon name="sparkle" size={on ? 34 : 24} color={on ? '#F2C46D' : '#F5EBDD'} fill={on ? '#F2C46D' : 'transparent'} strokeWidth={2} />
             </Pressable>
           );
         })}
@@ -425,7 +425,7 @@ function Constellations({ data }: { data: Extract<GiftData, { template: 'constel
       <T center>{all ? '' : found.length ? fmt(t.giftFlow.constelaciones.found, { n: found.length, total: data.stars.length }) : t.giftFlow.constelaciones.tap}</T>
       {active !== null ? (
         <Animated.View key={active} entering={ZoomIn.springify().damping(12)}>
-          <Moment m={data.stars[active]} tone="#FFD36E" />
+          <Moment m={data.stars[active]} tone="#F2C46D" />
         </Animated.View>
       ) : null}
       {all && data.ending ? (
@@ -445,7 +445,7 @@ function Moment({ m, tone }: { m: { photo?: string; text: string }; tone: string
   return (
     <View style={{ backgroundColor: CREAM, ...line, borderRadius: radius.lg, padding: 12, gap: 10 }}>
       {m.photo ? (
-        <View style={{ aspectRatio: 1.2, borderRadius: radius.md, ...line, borderWidth: 2, overflow: 'hidden', backgroundColor: tone }}>
+        <View style={{ aspectRatio: 1.2, borderRadius: radius.md, ...line, borderWidth: 1, overflow: 'hidden', backgroundColor: tone }}>
           <Image source={{ uri: m.photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
         </View>
       ) : null}
@@ -459,7 +459,7 @@ function Moment({ m, tone }: { m: { photo?: string; text: string }; tone: string
 }
 
 /* ─────────────── Globos ─────────────── */
-const BALLOON_TONES = ['#FF7A66', '#CDBEFF', '#FFD36E', '#93E2C3', '#BFE4FF', '#FF9C8C'];
+const BALLOON_TONES = ['#D9577F', '#D9CCF2', '#F2C46D', '#BFE3CF', '#CFE2F4', '#F2B8C6'];
 function Balloons({ data }: { data: Extract<GiftData, { template: 'globos' }> }) {
   const { t, fmt } = useT();
   const [popped, setPopped] = useState<number[]>([]);
@@ -470,7 +470,7 @@ function Balloons({ data }: { data: Extract<GiftData, { template: 'globos' }> })
       <T size={22} bold center>
         {data.title}
       </T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, backgroundColor: '#BFE4FF', ...line, borderRadius: radius.lg, paddingVertical: 20, paddingHorizontal: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, backgroundColor: '#CFE2F4', ...line, borderRadius: radius.lg, paddingVertical: 20, paddingHorizontal: 8 }}>
         {data.balloons.map((b, i) => {
           const isPopped = popped.includes(i);
           return (
@@ -485,7 +485,7 @@ function Balloons({ data }: { data: Extract<GiftData, { template: 'globos' }> })
               }}
               style={{ width: 78, height: 120, alignItems: 'center' }}>
               {isPopped ? (
-                <Animated.View entering={ZoomIn} style={{ width: 64, height: 64, borderRadius: 16, ...line, borderWidth: 2, overflow: 'hidden', backgroundColor: CREAM, alignItems: 'center', justifyContent: 'center', marginTop: 16 }}>
+                <Animated.View entering={ZoomIn} style={{ width: 64, height: 64, borderRadius: 16, ...line, borderWidth: 1, overflow: 'hidden', backgroundColor: CREAM, alignItems: 'center', justifyContent: 'center', marginTop: 16 }}>
                   {b.photo ? <Image source={{ uri: b.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="heart" size={26} color={INK} fill={BALLOON_TONES[i % BALLOON_TONES.length]} />}
                 </Animated.View>
               ) : (
@@ -528,13 +528,13 @@ function Jar({ data }: { data: Extract<GiftData, { template: 'tarro' }> }) {
         <View style={{ width: 130, height: 22, borderRadius: 8, backgroundColor: '#DDA97A', ...line }} />
         <View style={{ width: 190, height: 220, marginTop: -4, borderRadius: 40, borderTopLeftRadius: 24, borderTopRightRadius: 24, ...line, backgroundColor: '#E9F4FF', overflow: 'hidden', flexDirection: 'row', flexWrap: 'wrap-reverse', alignContent: 'flex-start', padding: 12, gap: 6 }}>
           {Array.from({ length: left }, (_, i) => (
-            <View key={i} style={{ width: 34, height: 22, borderRadius: 4, backgroundColor: BALLOON_TONES[i % BALLOON_TONES.length], borderWidth: 2, borderColor: INK, transform: [{ rotate: `${((i * 37) % 40) - 20}deg` }] }} />
+            <View key={i} style={{ width: 34, height: 22, borderRadius: 4, backgroundColor: BALLOON_TONES[i % BALLOON_TONES.length], borderWidth: 1, borderColor: 'rgba(42,15,31,0.12)', transform: [{ rotate: `${((i * 37) % 40) - 20}deg` }] }} />
           ))}
         </View>
       </View>
       {current ? (
         <Animated.View key={shown} entering={ZoomIn.springify().damping(12)} style={{ width: '100%' }}>
-          <View style={{ backgroundColor: '#FFF6EC', ...line, borderRadius: radius.md, padding: 18, transform: [{ rotate: '-1.5deg' }] }}>
+          <View style={{ backgroundColor: '#FFF6F0', ...line, borderRadius: radius.md, padding: 18, transform: [{ rotate: '-1.5deg' }] }}>
             <T size={18} center>
               {current}
             </T>
@@ -543,7 +543,7 @@ function Jar({ data }: { data: Extract<GiftData, { template: 'tarro' }> }) {
       ) : null}
       {left > 0 ? (
         <Pressable accessibilityRole="button" onPress={() => setShown(shown + 1)} style={{ backgroundColor: INK, borderRadius: radius.pill, paddingHorizontal: 22, paddingVertical: 14 }}>
-          <Text style={{ fontFamily: fonts.title, color: CREAM, fontSize: 17 }}>{shown ? t.giftFlow.tarro.again : t.giftFlow.tarro.pull}</Text>
+          <Text style={{ fontFamily: fonts.bodyExtra, color: CREAM, fontSize: 16 }}>{shown ? t.giftFlow.tarro.again : t.giftFlow.tarro.pull}</Text>
         </Pressable>
       ) : (
         <T center>{t.giftFlow.tarro.empty}</T>
@@ -612,12 +612,12 @@ export function GiftCover({ from, title, song, onStart }: { from: string; title:
   const { t, fmt } = useT();
   return (
     <View style={{ backgroundColor: INK, borderRadius: radius.lg, padding: 26, gap: 16, alignItems: 'center' }}>
-      <Icon name="gift" size={54} color={CREAM} fill="#FF7A66" />
-      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 12, letterSpacing: 1, color: '#CDBEFF' }}>{fmt(t.giftFlow.cover.madeFor, { name: from }).toUpperCase()}</Text>
+      <Icon name="gift" size={54} color={CREAM} fill="#D9577F" />
+      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 12, letterSpacing: 1, color: '#D9CCF2' }}>{fmt(t.giftFlow.cover.madeFor, { name: from }).toUpperCase()}</Text>
       <Text style={{ fontFamily: fonts.titleBold, fontSize: 30, lineHeight: 34, color: CREAM, textAlign: 'center' }}>{title}</Text>
       {song ? <SongChip song={song} light /> : null}
-      <Pressable accessibilityRole="button" onPress={onStart} style={{ backgroundColor: '#FF7A66', ...line, borderColor: CREAM, borderBottomWidth: 6, borderRadius: radius.pill, paddingHorizontal: 26, paddingVertical: 14 }}>
-        <Text style={{ fontFamily: fonts.title, fontSize: 18, color: INK }}>{t.giftFlow.cover.start}</Text>
+      <Pressable accessibilityRole="button" onPress={onStart} style={{ backgroundColor: '#B0245A', borderRadius: radius.pill, paddingHorizontal: 28, paddingVertical: 15 }}>
+        <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 16, color: CREAM }}>{t.giftFlow.cover.start}</Text>
       </Pressable>
     </View>
   );

@@ -157,3 +157,20 @@ Snow Globe (agitar el móvil), Our Timeline, cuenta atrás a medianoche, Text Th
 (Navidad, Halloween, San Valentín).
 
 Fuente: [tryethos.io](https://tryethos.io)
+
+
+---
+
+# Estilo visual definitivo: editorial, como Ethos (noviembre 2026)
+
+Sustituye al "diorama de juguete": la app debe sentirse profesional y bonita, no un juego.
+
+- **Paleta:** crema rosado #FFF6F0, tinta ciruela #24121B / #2A0F1F, un único acento frambuesa #B0245A
+  y tintes de papel (rosa, melocotón, lila, menta, cielo) para las tarjetas. Modo noche en berenjena #1E0B16.
+- **Tipografía:** Newsreader (serif fina) para titulares y cifras, con una palabra en cursiva frambuesa;
+  Schibsted Grotesk para el texto; JetBrains Mono en mayúsculas espaciadas para etiquetas; Caveat para lo
+  que "escribe a mano" la mascota.
+- **Formas:** tarjetas redondeadas con sombra suave y línea fina; botones en píldora frambuesa con resplandor;
+  barra de navegación blanca flotante; polaroid inclinada en la bienvenida. Sin contornos gruesos ni relieves.
+- **Composición:** saludo editorial ("Buenas tardes, *Samuel*"), cifras en fila como en la home de Ethos,
+  listas con flechas en vez de botones-bloque.

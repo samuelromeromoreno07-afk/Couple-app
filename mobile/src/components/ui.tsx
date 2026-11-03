@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isValidDayKey, type DayKey } from '@/game/dates';
-import { BLOCK_TEXT, fonts, radius, space, stroke, useColors, type Colors } from '@/theme';
+import { accentShadow, BLOCK_MUTED, BLOCK_TEXT, fonts, radius, softShadow, space, useColors, type Colors } from '@/theme';
 
 /** Dentro de un bloque de color el texto pasa a tinta oscura (también de noche). */
 const OnBlock = createContext(false);
@@ -80,7 +80,7 @@ export function Screen({
   );
 }
 
-type TxtVariant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'bodyBold' | 'small' | 'muted' | 'label';
+type TxtVariant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'bodyBold' | 'small' | 'muted' | 'label' | 'hand';
 
 export function Txt({
   children,
@@ -100,17 +100,18 @@ export function Txt({
   const c = useColors();
   const onBlock = useContext(OnBlock);
   const base = onBlock ? BLOCK_TEXT : c.text;
-  const muted = onBlock ? '#4A3A55' : c.textMuted;
+  const muted = onBlock ? BLOCK_MUTED : c.textMuted;
   const v: Record<TxtVariant, TextStyle> = {
-    display: { fontFamily: fonts.titleBold, fontSize: 56, lineHeight: 60 },
-    title: { fontFamily: fonts.titleBold, fontSize: 34, lineHeight: 38 },
-    h2: { fontFamily: fonts.titleBold, fontSize: 24, lineHeight: 29 },
-    h3: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23 },
-    body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
-    bodyBold: { fontFamily: fonts.bodyExtra, fontSize: 16, lineHeight: 22 },
-    small: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18 },
-    muted: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: muted },
-    label: { fontFamily: fonts.bodyExtra, fontSize: 12, lineHeight: 16, letterSpacing: 0.9, textTransform: 'uppercase' },
+    display: { fontFamily: fonts.title, fontSize: 56, lineHeight: 58, letterSpacing: -1.2 },
+    title: { fontFamily: fonts.title, fontSize: 36, lineHeight: 40, letterSpacing: -0.6 },
+    h2: { fontFamily: fonts.title, fontSize: 26, lineHeight: 31, letterSpacing: -0.3 },
+    h3: { fontFamily: fonts.bodyExtra, fontSize: 17, lineHeight: 23 },
+    body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+    bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
+    small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+    muted: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: muted },
+    label: { fontFamily: fonts.mono, fontSize: 11, lineHeight: 15, letterSpacing: 1.6, textTransform: 'uppercase', color: muted },
+    hand: { fontFamily: fonts.hand, fontSize: 24, lineHeight: 28 },
   };
   return (
     <Text
@@ -121,7 +122,13 @@ export function Txt({
   );
 }
 
-/** Pieza con contorno de tinta. Los tonos de color son bloques sólidos. */
+/** Una palabra en cursiva frambuesa dentro de un titular, como en Ethos. */
+export function Em({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={{ fontFamily: fonts.titleItalic, color: c.accent }}>{children}</Text>;
+}
+
+/** Tarjeta con sombra suave. Los tonos son tintes claros de papel. */
 export function Card({
   children,
   style,
@@ -142,8 +149,8 @@ export function Card({
       <View
         style={[
           styles.card,
-          { backgroundColor: toneColor(c, tone), borderColor: c.border },
-          (lift || onPress) && { borderBottomWidth: stroke.lift },
+          { backgroundColor: toneColor(c, tone), borderColor: tone === 'surface' ? c.hairline : 'transparent' },
+          (tone === 'surface' || lift) && softShadow,
           style,
         ]}>
         {children}
@@ -155,7 +162,7 @@ export function Card({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({ transform: [{ translateY: pressed ? 3 : 0 }] })}>
+      style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
       {body}
     </Pressable>
   );
@@ -174,7 +181,7 @@ export function Button({
 }: {
   title: string;
   onPress?: () => unknown;
-  /** primary = tinta; love = coral; secondary = blanco; ghost = solo texto */
+  /** primary y love = frambuesa; secondary = blanco con línea fina; ghost = solo texto */
   variant?: 'primary' | 'love' | 'secondary' | 'ghost' | 'danger';
   disabled?: boolean;
   loading?: boolean;
@@ -185,9 +192,9 @@ export function Button({
 }) {
   const c = useColors();
   const [busy, setBusy] = useState(false);
-  const bg = { primary: c.ink, love: c.coral, secondary: c.surface, ghost: 'transparent', danger: 'transparent' }[variant];
-  const fg = { primary: c.onInk, love: BLOCK_TEXT, secondary: c.text, ghost: c.text, danger: c.danger }[variant];
-  const framed = variant !== 'ghost';
+  const bg = { primary: c.accent, love: c.accent, secondary: c.surface, ghost: 'transparent', danger: 'transparent' }[variant];
+  const fg = { primary: '#FFF6F0', love: '#FFF6F0', secondary: c.text, ghost: c.text, danger: c.danger }[variant];
+  const filled = variant === 'primary' || variant === 'love';
   const isLoading = loading || busy;
   return (
     <Pressable
@@ -208,14 +215,9 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && { minHeight: 42, paddingHorizontal: space.md },
-        { backgroundColor: bg, opacity: disabled ? 0.4 : 1 },
-        framed && {
-          borderWidth: stroke.line,
-          borderColor: variant === 'danger' ? c.danger : c.border,
-          borderBottomWidth: pressed ? stroke.line : stroke.lift,
-          transform: [{ translateY: pressed ? 3 : 0 }],
-        },
-        !framed && pressed && { opacity: 0.6 },
+        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
+        filled && !disabled && accentShadow,
+        (variant === 'secondary' || variant === 'danger') && { borderWidth: 1, borderColor: variant === 'danger' ? c.danger : c.border },
         style,
       ]}>
       {isLoading ? (
@@ -223,7 +225,7 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text style={{ color: fg, fontFamily: fonts.title, fontSize: small ? 15 : 17 }}>{title}</Text>
+          <Text style={{ color: fg, fontFamily: fonts.bodyExtra, fontSize: small ? 15 : 16 }}>{title}</Text>
         </View>
       )}
     </Pressable>
@@ -254,12 +256,13 @@ export function IconButton({
         width: size,
         height: size,
         borderRadius: size / 2,
-        borderWidth: stroke.line,
-        borderColor: c.border,
+        borderWidth: tone === 'surface' ? 1 : 0,
+        borderColor: c.hairline,
         backgroundColor: toneColor(c, tone),
         alignItems: 'center',
         justifyContent: 'center',
-        transform: [{ translateY: pressed ? 2 : 0 }],
+        opacity: pressed ? 0.8 : 1,
+        ...(tone === 'surface' ? softShadow : {}),
       })}>
       {icon}
     </Pressable>
@@ -278,7 +281,7 @@ export function Input(props: TextInputProps & { label?: string; error?: string |
         style={[
           styles.input,
           { backgroundColor: c.surface, color: c.text, borderColor: error ? c.danger : c.border },
-          rest.multiline && { minHeight: 100, textAlignVertical: 'top', borderRadius: radius.md },
+          rest.multiline && { minHeight: 100, textAlignVertical: 'top' },
           style,
         ]}
       />
@@ -337,12 +340,10 @@ export function ProgressBar({ value, color, height = 10 }: { value: number; colo
       style={{
         height,
         borderRadius: radius.pill,
-        backgroundColor: c.surface,
-        borderWidth: 2,
-        borderColor: c.border,
+        backgroundColor: c.hairline,
         overflow: 'hidden',
       }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: color }} />
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.pill, backgroundColor: color }} />
     </View>
   );
 }
@@ -366,10 +367,10 @@ export function Chip({
       onPress={onPress}
       style={[
         styles.chip,
-        { backgroundColor: selected ? c.ink : c.surface, borderColor: c.border },
+        { backgroundColor: selected ? c.ink : c.surface, borderColor: selected ? c.ink : c.border },
         style,
       ]}>
-      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 14, color: selected ? c.onInk : c.text }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: selected ? c.onInk : c.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -389,11 +390,11 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
 
 export function Badge({ label, tone = 'ink' }: { label: string; tone?: 'ink' | 'lavender' | 'primary' | 'sage' | 'butter' }) {
   const c = useColors();
-  const bg = { ink: c.ink, lavender: c.lilac, primary: c.coral, sage: c.mint, butter: c.butter }[tone];
-  const fg = tone === 'ink' ? c.butter : BLOCK_TEXT;
+  const bg = { ink: '#2A0F1F', lavender: c.lilac, primary: c.coral, sage: c.mint, butter: c.butter }[tone];
+  const fg = tone === 'ink' ? '#FFF6F0' : BLOCK_TEXT;
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, borderWidth: tone === 'ink' ? 0 : 2, borderColor: c.border }}>
-      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 11, letterSpacing: 0.6, color: fg }}>{label.toUpperCase()}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
+      <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1, color: fg }}>{label.toUpperCase()}</Text>
     </View>
   );
 }
@@ -402,9 +403,9 @@ const styles = StyleSheet.create({
   screenContent: { padding: space.md, paddingBottom: 120, gap: space.md },
   card: {
     borderRadius: radius.lg,
-    padding: space.md,
+    padding: 18,
     gap: space.sm,
-    borderWidth: stroke.line,
+    borderWidth: 1,
   },
   button: {
     minHeight: 56,
@@ -415,12 +416,12 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   input: {
-    borderWidth: stroke.line,
-    borderRadius: radius.pill,
-    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 16,
     paddingVertical: 14,
-    fontFamily: fonts.bodyBold,
+    fontFamily: fonts.body,
     fontSize: 16,
   },
-  chip: { borderWidth: 2, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -53,7 +53,7 @@ export default function Premium() {
             <Pressable
               key={p}
               onPress={() => setPlan(p)}
-              style={{ borderRadius: radius.md, borderWidth: 2.5, borderColor: plan === p ? c.primary : c.border, backgroundColor: c.surface, padding: space.md }}>
+              style={{ borderRadius: radius.md, borderWidth: 1, borderColor: plan === p ? c.primary : c.border, backgroundColor: c.surface, padding: space.md }}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Txt variant="h3">{p === 'yearly' ? t.premium.yearly : t.premium.monthly}</Txt>
                 {p === 'yearly' ? <Badge tone="primary" label={t.premium.yearlyBadge} /> : null}

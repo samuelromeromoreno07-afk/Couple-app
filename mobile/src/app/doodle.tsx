@@ -45,7 +45,7 @@ export default function Doodle() {
       <Txt variant="muted">{partnerName}</Txt>
       <View
         onLayout={(e) => (widthRef.current = e.nativeEvent.layout.width || SIZE)}
-        style={{ width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 2, borderColor: c.border, overflow: 'hidden' }}
+        style={{ width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
         onResponderGrant={(e) => point(e, 'M')}
@@ -59,7 +59,7 @@ export default function Doodle() {
           <Pressable
             key={col}
             onPress={() => setColor(col)}
-            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: col, borderWidth: 3, borderColor: col === color ? c.text : 'transparent' }}
+            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: col, borderWidth: 1, borderColor: col === color ? c.text : 'transparent' }}
           />
         ))}
       </Row>

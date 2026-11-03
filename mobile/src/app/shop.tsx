@@ -54,7 +54,7 @@ export default function Shop() {
               setZone(z.id);
               setSlot(null);
             }}
-            style={{ flex: 1, padding: space.sm, borderRadius: radius.md, alignItems: 'center', backgroundColor: z.id === zone ? c.primarySoft : c.surface, borderWidth: 1.5, borderColor: z.id === zone ? c.primary : c.border }}>
+            style={{ flex: 1, padding: space.sm, borderRadius: radius.md, alignItems: 'center', backgroundColor: z.id === zone ? c.primarySoft : c.surface, borderWidth: 1, borderColor: z.id === zone ? c.primary : c.border }}>
             <Text style={{ fontSize: 26 }}>{level >= z.minLevel ? z.emoji : '🔒'}</Text>
             <Txt variant="small">{z.name[locale]}</Txt>
           </Pressable>
@@ -77,7 +77,7 @@ export default function Shop() {
                   <Pressable
                     key={id}
                     onPress={() => setSlot(selected ? null : id)}
-                    style={{ width: 90, height: 90, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 2, borderStyle: item ? 'solid' : 'dashed', borderColor: selected ? c.primary : c.border }}>
+                    style={{ width: 90, height: 90, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderStyle: item ? 'solid' : 'dashed', borderColor: selected ? c.primary : c.border }}>
                     {item ? <Text style={{ fontSize: 44 }}>{item.emoji}</Text> : <Txt variant="small" color={c.textMuted}>{t.shop.emptySlot}</Txt>}
                   </Pressable>
                 );

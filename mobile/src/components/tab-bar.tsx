@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useApp } from '@/data/store';
 import { useT } from '@/i18n';
-import { BLOCK_TEXT, fonts, stroke, useColors } from '@/theme';
+import { accentShadow, fonts, softShadow, useColors } from '@/theme';
 
 import { Icon, type IconName } from './icons';
 
@@ -43,18 +43,8 @@ export function TabBar({ state, navigateToTab, descriptors }: BottomTabBarProps)
           if (!focused) navigateToTab(route.key);
         }}
         style={{ alignItems: 'center', justifyContent: 'center', width: 58, height: 52, gap: 2 }}>
-        <View
-          style={{
-            width: 44,
-            height: 34,
-            borderRadius: 17,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: focused ? c.background : 'transparent',
-          }}>
-          <Icon name={ICONS[route.name]} color={focused ? c.text : c.onInk} size={22} />
-        </View>
-        <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 10, color: c.onInk, opacity: focused ? 1 : 0.75 }}>{label}</Text>
+        <Icon name={ICONS[route.name]} color={focused ? c.accent : c.textMuted} size={22} strokeWidth={focused ? 2.3 : 1.9} />
+        <Text style={{ fontFamily: focused ? fonts.bodyExtra : fonts.body, fontSize: 11, color: focused ? c.accent : c.textMuted }}>{label}</Text>
       </Pressable>
     );
   };
@@ -65,16 +55,19 @@ export function TabBar({ state, navigateToTab, descriptors }: BottomTabBarProps)
       style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 16 }}>
       <View
         style={{
-          height: 66,
-          borderRadius: 33,
-          backgroundColor: c.ink,
+          height: 68,
+          borderRadius: 34,
+          backgroundColor: c.surface,
+          borderWidth: 1,
+          borderColor: c.hairline,
+          ...softShadow,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-around',
           paddingHorizontal: 6,
         }}>
         {left.map(tab)}
-        <Animated.View style={[{ marginTop: -34 }, heartStyle]}>
+        <Animated.View style={[{ marginTop: -30 }, heartStyle]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.touches.kinds.miss_you}
@@ -86,17 +79,18 @@ export function TabBar({ state, navigateToTab, descriptors }: BottomTabBarProps)
               setTimeout(() => setSent(false), 1500);
             }}
             style={({ pressed }) => ({
-              width: 68,
-              height: 68,
-              borderRadius: 34,
-              backgroundColor: c.coral,
-              borderWidth: 3,
-              borderColor: c.border,
-              borderBottomWidth: pressed ? 3 : stroke.lift + 1,
+              width: 64,
+              height: 64,
+              borderRadius: 32,
+              backgroundColor: c.accent,
+              borderWidth: 4,
+              borderColor: c.background,
               alignItems: 'center',
               justifyContent: 'center',
+              opacity: pressed ? 0.9 : 1,
+              ...accentShadow,
             })}>
-            <Icon name={sent ? 'check' : 'heart'} size={30} color={BLOCK_TEXT} fill={sent ? 'none' : '#FFF6EC'} strokeWidth={2.4} />
+            <Icon name={sent ? 'check' : 'heart'} size={26} color="#FFF6F0" fill={sent ? 'none' : '#FFF6F0'} strokeWidth={2} />
           </Pressable>
         </Animated.View>
         {right.map(tab)}

@@ -84,7 +84,7 @@ export default function Us() {
         <Pressable
           accessibilityRole="button"
           onPress={() => setSettingMeet((v) => !v)}
-          style={{ backgroundColor: '#FFF6EC', borderWidth: stroke.line, borderColor: '#2E1F3A', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center', minWidth: 84 }}>
+          style={{ backgroundColor: '#FFF6F0', borderWidth: stroke.line, borderColor: 'rgba(42,15,31,0.12)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center', minWidth: 84 }}>
           <Text style={{ fontFamily: fonts.titleBold, fontSize: 28, lineHeight: 32, color: BLOCK_TEXT }}>{meetIn >= 0 ? meetIn : '+'}</Text>
           <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 11, lineHeight: 14, color: BLOCK_TEXT, textAlign: 'center' }}>
             {meetIn > 0 ? t.us.daysToMeet : meetIn === 0 ? t.common.today : t.us.meetSet}
@@ -144,7 +144,7 @@ export default function Us() {
                 height: 42,
                 borderRadius: radius.pill,
                 backgroundColor: selected ? m.color : c.surface,
-                borderWidth: 2,
+                borderWidth: 1,
                 borderColor: c.border,
               }}>
               <Text style={{ fontSize: 18 }}>{m.emoji}</Text>
@@ -179,7 +179,7 @@ export default function Us() {
 
       {/* Fotos y recuerdos */}
       <Card tone="lilac" onPress={() => router.push('/memories')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Icon name="heart" size={26} color={BLOCK_TEXT} fill="#FFF6EC" />
+        <Icon name="heart" size={26} color={BLOCK_TEXT} fill="#FFF6F0" />
         <View style={{ flex: 1 }}>
           <Txt variant="h3">{t.photos.title}</Txt>
           <Txt variant="small">
@@ -257,7 +257,7 @@ export default function Us() {
       ) : null}
       {upcoming.map((d) => (
         <Card key={d.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.butter, borderWidth: 2, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.butter, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fonts.titleBold, fontSize: 20, lineHeight: 22, color: BLOCK_TEXT }}>{d.next.inDays}</Text>
             <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 9, color: BLOCK_TEXT }}>{t.widgets.days.toUpperCase()}</Text>
           </View>
@@ -278,7 +278,7 @@ export default function Us() {
       <SectionTitle>{t.us.distance}</SectionTitle>
       <Card tone="sky" style={{ borderRadius: 26 }}>
         <Row gap={10}>
-          <Icon name="pin" size={24} color={BLOCK_TEXT} fill="#FFF6EC" />
+          <Icon name="pin" size={24} color={BLOCK_TEXT} fill="#FFF6F0" />
           <Txt variant="h3" style={{ flex: 1 }}>
             {dist.kind === 'off'
               ? t.distance.off
@@ -342,7 +342,7 @@ function MoodCard({ who, mood }: { who: string; mood?: MoodKey }) {
   const meta = mood ? moodMeta(mood) : null;
   return (
     <Card style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 24 }}>
-      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: meta?.color ?? c.surfaceAlt, borderWidth: 2, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: meta?.color ?? c.surfaceAlt, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: 20 }}>{meta?.emoji ?? '·'}</Text>
       </View>
       <View style={{ flex: 1 }}>

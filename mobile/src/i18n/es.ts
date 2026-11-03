@@ -23,8 +23,12 @@ export const es = {
     invalidDate: 'Esa fecha no existe. Usa DD/MM/AAAA.',
   },
   welcome: {
-    kicker: 'Para dos · sin anuncios',
+    kicker: 'Una app para dos',
     title: 'Vuestro pequeño mundo',
+    titleA: 'Vuestro pequeño mundo,',
+    titleB: 'cuidado entre los dos.',
+    polaroid: 'esperando a los dos…',
+    footnote: 'Gratis para empezar. Sin anuncios, nunca.',
     tagline: 'Una pregunta al día, una mascota que cuidáis juntos y un rincón que crece con vosotros.',
     bullets: [
       'Una pregunta al día que os hace hablar de verdad',
@@ -93,6 +97,14 @@ export const es = {
   tabs: { home: 'Nido', question: 'Jugar', us: 'Nosotros', gifts: 'Regalos', settings: 'Ajustes' },
   home: {
     greeting: 'Hola, {name}',
+    morning: 'Buenos días',
+    afternoon: 'Buenas tardes',
+    evening: 'Buenas noches',
+    dayLabel: 'Día {n}',
+    streakLabel: 'días de racha',
+    touchesLabel: 'toques hoy',
+    partnerAnsweredShort: '{name} ya ha contestado',
+    seeAnswers: 'Ver respuestas',
     daysTogether: '1 día juntos|{n} días juntos',
     streak: 'Racha',
     streakDays: '1 día|{n} días',

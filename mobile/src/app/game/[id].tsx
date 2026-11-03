@@ -81,10 +81,10 @@ export default function GameScreen() {
                   minHeight: 130,
                   padding: space.sm,
                   borderRadius: 24,
-                  backgroundColor: pressed ? '#FFD36E' : '#FFF6EC',
+                  backgroundColor: pressed ? '#F2C46D' : '#FFF6F0',
                   borderWidth: stroke.line,
                   borderBottomWidth: pressed ? stroke.line : stroke.lift + 1,
-                  borderColor: '#2E1F3A',
+                  borderColor: 'rgba(42,15,31,0.12)',
                   alignItems: 'center',
                   justifyContent: 'center',
                   transform: [{ translateY: pressed ? 3 : 0 }],
@@ -95,8 +95,8 @@ export default function GameScreen() {
               </Pressable>
             ))}
           </View>
-          <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '58%', width: 42, height: 42, borderRadius: 21, backgroundColor: '#2E1F3A', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.titleBold, fontSize: 14, color: '#FFF6EC' }}>VS</Text>
+          <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '58%', width: 42, height: 42, borderRadius: 21, backgroundColor: '#2A0F1F', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.titleBold, fontSize: 14, color: '#FFF6F0' }}>VS</Text>
           </View>
         </Card>
       ) : (

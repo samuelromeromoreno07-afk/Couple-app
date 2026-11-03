@@ -40,7 +40,7 @@ export default function Lists() {
     <Row key={i.id} style={{ backgroundColor: c.surface, borderRadius: radius.md, padding: space.sm, borderWidth: 1, borderColor: c.border }}>
       <Pressable
         onPress={() => publish({ type: 'list_toggle', itemId: i.id, done: !i.done })}
-        style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: i.done ? c.sage : c.border, backgroundColor: i.done ? c.sage : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: i.done ? c.sage : c.border, backgroundColor: i.done ? c.sage : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {i.done ? <Text style={{ color: '#fff', fontFamily: fonts.bodyExtra }}>✓</Text> : null}
       </Pressable>
       <View style={{ flex: 1 }}>

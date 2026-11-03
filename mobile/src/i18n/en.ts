@@ -24,8 +24,12 @@ export const en: Dict = {
     invalidDate: 'That date does not exist. Use DD/MM/YYYY.',
   },
   welcome: {
-    kicker: 'For two · no ads',
+    kicker: 'An app for two',
     title: 'Your little world',
+    titleA: 'Your little world,',
+    titleB: 'looked after by two.',
+    polaroid: 'waiting for you both…',
+    footnote: 'Free to start. No ads, ever.',
     tagline: 'One question a day, a pet you raise together and a corner that grows with you.',
     bullets: [
       'One question a day that gets you really talking',
@@ -94,6 +98,14 @@ export const en: Dict = {
   tabs: { home: 'Nest', question: 'Play', us: 'Us', gifts: 'Gifts', settings: 'Settings' },
   home: {
     greeting: 'Hi, {name}',
+    morning: 'Good morning',
+    afternoon: 'Good afternoon',
+    evening: 'Good evening',
+    dayLabel: 'Day {n}',
+    streakLabel: 'day streak',
+    touchesLabel: 'nudges today',
+    partnerAnsweredShort: '{name} has answered',
+    seeAnswers: 'See answers',
     daysTogether: '1 day together|{n} days together',
     streak: 'Streak',
     streakDays: '1 day|{n} days',

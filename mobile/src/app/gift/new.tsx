@@ -168,7 +168,7 @@ export default function NewGift() {
                       accessibilityLabel={t.giftFlow.album.pickPhoto}
                       onPress={() => choosePhoto((uri) => update({ pages: data.pages.map((x, j) => (j === i ? { ...x, photo: uri } : x)) }))}
                       style={{ width: 84, height: 84, borderRadius: radius.md, borderWidth: stroke.line, borderColor: c.border, backgroundColor: c.lilac, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-                      {p.photo ? <Image source={{ uri: p.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="plus" size={28} color="#2E1F3A" />}
+                      {p.photo ? <Image source={{ uri: p.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="plus" size={28} color="#2A0F1F" />}
                     </Pressable>
                     <View style={{ flex: 1 }}>
                       <Input
@@ -275,7 +275,7 @@ function MomentsEditor({
             accessibilityLabel={t.giftFlow.album.pickPhoto}
             onPress={() => choosePhoto((uri) => onChange(items.map((x, j) => (j === i ? { ...x, photo: uri } : x))))}
             style={{ width: 64, height: 64, borderRadius: radius.md, borderWidth: stroke.line, borderColor: c.border, backgroundColor: c.butter, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            {m.photo ? <Image source={{ uri: m.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="plus" size={24} color="#2E1F3A" />}
+            {m.photo ? <Image source={{ uri: m.photo }} style={{ width: '100%', height: '100%' }} /> : <Icon name="plus" size={24} color="#2A0F1F" />}
           </Pressable>
           <View style={{ flex: 1 }}>
             <Input value={m.text} onChangeText={(text) => onChange(items.map((x, j) => (j === i ? { ...x, text } : x)))} placeholder={t.giftFlow.momentPh} maxLength={140} />

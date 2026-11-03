@@ -77,7 +77,7 @@ export default function Gifts() {
                   borderColor: c.border,
                   transform: [{ translateY: pressed ? 3 : 0 }],
                 })}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFF6EC', borderWidth: 2, borderColor: '#2E1F3A', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFF6F0', borderWidth: 1, borderColor: 'rgba(42,15,31,0.12)', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={tpl.icon} color={BLOCK_TEXT} fill={c[tpl.tone]} />
                 </View>
                 <Text style={{ fontFamily: fonts.titleBold, fontSize: 17, lineHeight: 21, color: BLOCK_TEXT }}>{copy.name}</Text>

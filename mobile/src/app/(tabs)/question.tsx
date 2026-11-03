@@ -94,8 +94,8 @@ export default function QuestionScreen() {
             <Row gap={10}>
               <Icon name="lock" size={20} color={BLOCK_TEXT} />
               <View style={{ flex: 1, gap: 6 }}>
-                <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E8B544', width: '92%' }} />
-                <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E8B544', width: '60%' }} />
+                <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E9D3B5', width: '92%' }} />
+                <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E9D3B5', width: '60%' }} />
               </View>
             </Row>
           </Card>
@@ -117,7 +117,7 @@ export default function QuestionScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 onPress={() => publish({ type: 'answer_react', answerDay: today, emoji: e })}
-                style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: c.border, backgroundColor: selected ? c.coral : c.surface, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: selected ? c.coral : c.surface, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 20 }}>{e}</Text>
               </Pressable>
             );

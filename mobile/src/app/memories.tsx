@@ -65,7 +65,7 @@ export default function Memories() {
           <View key={p.id} style={{ width: '31.8%', gap: 2 }}>
             <View style={{ aspectRatio: 1, borderRadius: radius.md, borderWidth: stroke.line, borderColor: c.border, overflow: 'hidden', backgroundColor: c.surfaceAlt }}>
               <Image source={{ uri: p.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={p.caption || t.photos.title} />
-              <View style={{ position: 'absolute', left: 6, top: 6, width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: '#2E1F3A', backgroundColor: p.by === me ? c.coral : c.lilac }} />
+              <View style={{ position: 'absolute', left: 6, top: 6, width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: 'rgba(42,15,31,0.12)', backgroundColor: p.by === me ? c.coral : c.lilac }} />
             </View>
             {p.caption ? (
               <Txt variant="small" numberOfLines={1}>
@@ -111,7 +111,7 @@ export default function Memories() {
         <View key={m.id} style={{ flexDirection: 'row', gap: 12 }}>
           {/* Línea de tiempo */}
           <View style={{ alignItems: 'center', width: 18 }}>
-            <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2.5, borderColor: c.border, backgroundColor: m.by === me ? c.coral : c.lilac, marginTop: 18 }} />
+            <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: c.border, backgroundColor: m.by === me ? c.coral : c.lilac, marginTop: 18 }} />
             <View style={{ flex: 1, width: 2.5, backgroundColor: c.border, opacity: 0.3 }} />
           </View>
           <Card style={{ flex: 1, gap: 6 }}>
@@ -123,7 +123,7 @@ export default function Memories() {
             </Row>
             <Txt variant="h3">{m.title}</Txt>
             {m.photo ? (
-              <View style={{ aspectRatio: 1.4, borderRadius: radius.md, borderWidth: 2, borderColor: c.border, overflow: 'hidden' }}>
+              <View style={{ aspectRatio: 1.4, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
                 <Image source={{ uri: m.photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
               </View>
             ) : null}

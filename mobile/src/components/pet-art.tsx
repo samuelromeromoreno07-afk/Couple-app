@@ -9,20 +9,20 @@ import type { PetMood } from './pet';
  * ya con el estilo final: contorno de tinta, colores planos y expresión según
  * su estado). Lienzo 200×200.
  */
-const INK = '#2E1F3A';
+const INK = '#2A0F1F';
 const CREAM = '#FFF3E6';
 const BLUSH = '#FF6F8E';
 
 const PALETTE: Record<PetSpecies, { body: string; dark: string; inner: string }> = {
-  zorro: { body: '#FF8A3D', dark: INK, inner: CREAM },
-  gato: { body: '#B3ABD1', dark: '#7D73A8', inner: '#FFC9D6' },
-  perro: { body: '#E0A86C', dark: '#9A6236', inner: CREAM },
+  zorro: { body: '#EE9B6B', dark: INK, inner: CREAM },
+  gato: { body: '#C9C0DD', dark: '#7D73A8', inner: '#FFC9D6' },
+  perro: { body: '#DDB088', dark: '#9A6236', inner: CREAM },
   conejo: { body: '#FFFFFF', dark: '#E8DDF2', inner: '#FFC9D6' },
 };
 
 export function PetArt({ species, mood, size }: { species: PetSpecies; mood: PetMood; size: number }) {
   const { body, dark, inner } = PALETTE[species];
-  const s = { stroke: INK, strokeWidth: 5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const s = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
@@ -33,7 +33,7 @@ export function PetArt({ species, mood, size }: { species: PetSpecies; mood: Pet
           <Path {...s} strokeWidth={4} fill={CREAM} d="M168 82 C176 98 174 112 168 120 C160 108 160 94 168 82 Z" />
         </G>
       )}
-      {species === 'gato' && <Path {...s} fill="none" strokeWidth={9} stroke={INK} d="M140 168 C178 168 182 130 168 112" />}
+      {species === 'gato' && <Path {...s} fill="none" strokeWidth={7} stroke={INK} d="M140 168 C178 168 182 130 168 112" />}
       {species === 'gato' && <Path fill="none" strokeWidth={4.5} stroke={body} strokeLinecap="round" d="M140 168 C178 168 182 130 168 112" />}
       {species === 'perro' && <Path {...s} fill={body} d="M140 150 C162 140 170 124 166 110 C156 122 146 132 134 138 Z" />}
       {species === 'conejo' && <Circle {...s} fill={body} cx={146} cy={164} r={14} />}
@@ -93,7 +93,7 @@ export function PetArt({ species, mood, size }: { species: PetSpecies; mood: Pet
 }
 
 function Face({ mood }: { mood: PetMood }) {
-  const line = { stroke: INK, strokeWidth: 5, strokeLinecap: 'round' as const, fill: 'none' };
+  const line = { stroke: INK, strokeWidth: 3.5, strokeLinecap: 'round' as const, fill: 'none' };
   const nose = <Ellipse fill={INK} cx={100} cy={106} rx={6.5} ry={4.8} />;
   if (mood === 'happy')
     return (
@@ -136,11 +136,11 @@ function Face({ mood }: { mood: PetMood }) {
 export function EggArt({ size }: { size: number }) {
   return (
     <Svg width={size * 0.8} height={size} viewBox="0 0 160 200">
-      <Path d="M80 8 C126 8 152 86 152 128 C152 170 120 194 80 194 C40 194 8 170 8 128 C8 86 34 8 80 8 Z" fill="#FFF6EC" stroke={INK} strokeWidth={5} />
-      <Circle cx={52} cy={92} r={11} fill="#CDBEFF" stroke={INK} strokeWidth={3.5} />
-      <Circle cx={104} cy={70} r={8} fill="#93E2C3" stroke={INK} strokeWidth={3.5} />
-      <Circle cx={110} cy={128} r={13} fill="#FF7A66" stroke={INK} strokeWidth={3.5} />
-      <Circle cx={62} cy={146} r={7} fill="#FFD36E" stroke={INK} strokeWidth={3.5} />
+      <Path d="M80 8 C126 8 152 86 152 128 C152 170 120 194 80 194 C40 194 8 170 8 128 C8 86 34 8 80 8 Z" fill="#FFF6F0" stroke={INK} strokeWidth={3.5} />
+      <Circle cx={52} cy={92} r={11} fill="#D9CCF2" stroke={INK} strokeWidth={3.5} />
+      <Circle cx={104} cy={70} r={8} fill="#BFE3CF" stroke={INK} strokeWidth={3.5} />
+      <Circle cx={110} cy={128} r={13} fill="#D9577F" stroke={INK} strokeWidth={3.5} />
+      <Circle cx={62} cy={146} r={7} fill="#F2C46D" stroke={INK} strokeWidth={3.5} />
       <Path d="M58 36 L68 50 L60 58 L72 70" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

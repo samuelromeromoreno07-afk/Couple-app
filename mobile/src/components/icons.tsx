@@ -33,7 +33,7 @@ export type IconName =
 export function Icon({
   name,
   size = 22,
-  color = '#2E1F3A',
+  color = '#2A0F1F',
   fill = 'none',
   strokeWidth = 2.3,
 }: {
