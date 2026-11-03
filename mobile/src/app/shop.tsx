@@ -38,8 +38,8 @@ export default function Shop() {
       <Txt variant="muted">{t.shop.subtitle}</Txt>
       <Txt variant="h3">✨ {state.chispas} {t.home.chispas} · {fmt(t.home.level, { n: level })}</Txt>
       <Row>
-        <Chip label={`🏡 ${t.wardrobe.homeTab}`} selected={tab === 'hogar'} onPress={() => setTab('hogar')} />
-        <Chip label={`👒 ${t.wardrobe.tab}`} selected={tab === 'mascota'} onPress={() => setTab('mascota')} />
+        <Chip label={t.wardrobe.homeTab} selected={tab === 'hogar'} onPress={() => setTab('hogar')} />
+        <Chip label={t.wardrobe.tab} selected={tab === 'mascota'} onPress={() => setTab('mascota')} />
       </Row>
 
       {tab === 'mascota' ? (

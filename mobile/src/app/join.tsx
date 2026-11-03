@@ -1,21 +1,23 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { Button, Input, Screen, Txt } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { Button, IconButton, Input, Screen, Txt } from '@/components/ui';
 import { transport, useApp } from '@/data/store';
 import { TransportError } from '@/data/transport';
 import { useT } from '@/i18n';
-import { fonts } from '@/theme';
+import { fonts, useColors } from '@/theme';
 
 export default function Join() {
   const { t } = useT();
+  const c = useColors();
   const joinCouple = useApp((s) => s.joinCouple);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Button variant="ghost" title={`← ${t.common.back}`} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      <IconButton label={t.common.back} icon={<Icon name="back" color={c.text} />} onPress={() => router.back()} />
       <Txt variant="title">{t.join.title}</Txt>
       <Txt variant="muted">{t.join.subtitle}</Txt>
       <Input

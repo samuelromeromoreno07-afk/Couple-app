@@ -39,7 +39,7 @@ export default function Doodle() {
   return (
     <Screen edges={['top', 'bottom']} scroll={false}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Txt variant="h2">✏️ {t.doodle.title}</Txt>
+        <Txt variant="h2">{t.doodle.title}</Txt>
         <Button variant="ghost" title={t.common.close} onPress={() => router.back()} />
       </Row>
       <Txt variant="muted">{partnerName}</Txt>

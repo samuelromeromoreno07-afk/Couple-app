@@ -2,14 +2,20 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
-import { SPECIES_EMOJI } from '@/components/pet';
-import { Button, Screen, Txt } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { PetArt } from '@/components/pet-art';
+import { Button, IconButton, Screen, Txt } from '@/components/ui';
 import { useApp } from '@/data/store';
 import type { PetSpecies } from '@/game/types';
 import { useT } from '@/i18n';
-import { fonts, radius, space, useColors } from '@/theme';
+import { BLOCK_TEXT, fonts, space, stroke, useColors } from '@/theme';
 
-const SPECIES: PetSpecies[] = ['gato', 'perro', 'conejo', 'zorro'];
+const SPECIES: { id: PetSpecies; tone: 'coral' | 'lilac' | 'butter' | 'mint' }[] = [
+  { id: 'zorro', tone: 'coral' },
+  { id: 'gato', tone: 'lilac' },
+  { id: 'perro', tone: 'butter' },
+  { id: 'conejo', tone: 'mint' },
+];
 
 export default function PetChoice() {
   const { t } = useT();
@@ -20,29 +26,33 @@ export default function PetChoice() {
   const [species, setSpecies] = useState<PetSpecies>(draft.species);
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <Button variant="ghost" title={`← ${t.common.back}`} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+    <Screen edges={['top', 'bottom']} contentStyle={{ paddingBottom: space.lg }}>
+      <IconButton label={t.common.back} icon={<Icon name="back" color={c.text} />} onPress={() => router.back()} />
       <Txt variant="title">{t.pet.title}</Txt>
       <Txt variant="muted">{t.pet.subtitle}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' }}>
-        {SPECIES.map((s) => {
-          const selected = s === species;
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {SPECIES.map(({ id, tone }) => {
+          const selected = id === species;
           return (
             <Pressable
-              key={s}
-              onPress={() => setSpecies(s)}
+              key={id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setSpecies(id)}
               style={{
-                width: '45%',
-                aspectRatio: 1,
-                borderRadius: radius.lg,
+                width: '47.9%',
+                aspectRatio: 0.9,
+                borderRadius: 28,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: selected ? c.primarySoft : c.surface,
-                borderWidth: 2.5,
-                borderColor: selected ? c.primary : c.border,
+                backgroundColor: selected ? c[tone] : c.surface,
+                borderWidth: stroke.line,
+                borderBottomWidth: selected ? stroke.line : stroke.lift,
+                borderColor: c.border,
+                transform: [{ translateY: selected ? 3 : 0 }],
               }}>
-              <Text style={{ fontSize: 64 }}>{SPECIES_EMOJI[s]}</Text>
-              <Text style={{ fontFamily: fonts.title, fontSize: 18, color: c.text }}>{t.pet.species[s]}</Text>
+              <PetArt species={id} mood="happy" size={120} />
+              <Text style={{ fontFamily: fonts.titleBold, fontSize: 18, color: selected ? BLOCK_TEXT : c.text }}>{t.pet.species[id]}</Text>
             </Pressable>
           );
         })}
@@ -53,7 +63,6 @@ export default function PetChoice() {
           setDraft({ species });
           try {
             await createCouple();
-            // La navegación a /invite la hace el layout al existir la pareja.
           } catch (e) {
             Alert.alert('Ups', String((e as Error).message));
           }

@@ -109,3 +109,24 @@ Fuentes: [Couple Joy — App Store](https://apps.apple.com/us/app/couple-joy-rel
 [Widgetable — App Store](https://apps.apple.com/us/app/widgetable-%EC%A0%88%EC%B9%9C-%EC%BB%A4%ED%94%8C/id1641107226),
 [Widgetable — screensdesign](https://screensdesign.com/showcase/widgetable-besties-couples),
 [Widgetable — AppGoblin](https://appgoblin.info/apps/com.widgetable.theme.android).
+
+
+---
+
+# Rediseño visual: "diorama de juguete" (noviembre 2026)
+
+Lienzo de diseño: https://claude.ai/artifact/FDmvsYYv7fAmdq35zeVEcX (Inicio, Bienvenida, Pregunta, Juegos, Nosotros y Sistema visual).
+
+**Qué fallaba:** todas las tarjetas iguales (mismo radio, sombra y peso), emojis como iconos, pasteles lavados
+con poco contraste y una mascota sin escenario.
+
+**Qué tomamos de otras apps:**
+- SumOne / Widgetable: la mascota vive en una escena que ocupa media pantalla y "habla" con bocadillos.
+- Widgetable / Duolingo: bloques de color sólido, números enormes y botones con relieve que piden ser pulsados.
+- Couple Joy: los dos avatares (con el ánimo de hoy) arriba del todo.
+- Locket / Paired: barra de navegación flotante con una acción central (aquí, el corazón de "te echo de menos").
+
+**Sistema:** contorno de tinta ciruela (#2E1F3A) de 2,5 px y relieve inferior de 6 px; fondo crema; un color por
+función (coral = cariño, mantequilla = racha y chispas, lila = pregunta, menta = cuidados, cielo = distancia y
+ánimo); Fredoka para títulos y números, Nunito para texto; iconos de trazo propios; mascota en vector con
+expresión según su estado (feliz, bien, con hambre de mimos, triste) y modo noche ciruela.

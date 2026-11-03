@@ -2,12 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Button, Card, ProgressBar, Row, Screen, Txt } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { Card, IconButton, ProgressBar, Row, Screen, Txt } from '@/components/ui';
 import { gameById, gameScore, roundChoices } from '@/content/games';
 import { useCouple } from '@/data/hooks';
 import { useApp } from '@/data/store';
 import { useT } from '@/i18n';
-import { fonts, radius, space, useColors } from '@/theme';
+import { BLOCK_TEXT, fonts, space, stroke, useColors } from '@/theme';
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,14 +36,12 @@ export default function GameScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Button variant="ghost" title={`← ${t.common.back}`} onPress={() => router.back()} style={{ paddingHorizontal: 0 }} />
-        <Txt variant="small">{fmt(t.games.progress, { done: score.mine, total: score.total })}</Txt>
+        <IconButton label={t.common.back} icon={<Icon name="back" color={c.text} />} onPress={() => router.back()} />
+        <Txt variant="label">{fmt(t.games.progress, { done: score.mine, total: score.total })}</Txt>
       </Row>
-      <Txt variant="title">
-        {game.emoji} {game.name[locale]}
-      </Txt>
+      <Txt variant="title">{game.name[locale]}</Txt>
       <Txt variant="muted">{game.desc[locale]}</Txt>
-      <ProgressBar value={score.mine / score.total} color={c.primary} />
+      <ProgressBar value={score.mine / score.total} color={c.coral} />
 
       {/* Resultado de la ronda anterior */}
       {last ? (
@@ -67,33 +66,42 @@ export default function GameScreen() {
       ) : null}
 
       {current ? (
-        <Card tone="lavender" style={{ gap: space.md, paddingVertical: space.lg }}>
+        <Card tone="coral" style={{ gap: space.md, paddingVertical: space.lg, borderRadius: 30 }}>
           <Txt variant="h2" center>
             {current.prompt[locale]}
           </Txt>
-          <View style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             {roundChoices(game, current, me, partner).map((ch) => (
               <Pressable
                 key={ch.value}
+                accessibilityRole="button"
                 onPress={() => publish({ type: 'game_answer', gameId: game.id, roundId: current.id, choice: ch.value })}
                 style={({ pressed }) => ({
-                  padding: space.md,
-                  borderRadius: radius.md,
-                  backgroundColor: c.surface,
-                  borderWidth: 2,
-                  borderColor: pressed ? c.primary : c.border,
+                  flex: 1,
+                  minHeight: 130,
+                  padding: space.sm,
+                  borderRadius: 24,
+                  backgroundColor: pressed ? '#FFD36E' : '#FFF6EC',
+                  borderWidth: stroke.line,
+                  borderBottomWidth: pressed ? stroke.line : stroke.lift + 1,
+                  borderColor: '#2E1F3A',
                   alignItems: 'center',
+                  justifyContent: 'center',
+                  transform: [{ translateY: pressed ? 3 : 0 }],
                 })}>
-                <Text style={{ fontFamily: fonts.title, fontSize: 20, color: c.text }}>
-                  {game.id === 'probable' ? (ch.value === me ? `🙋 ${t.games.me}` : `👉 ${partnerName}`) : ch.label[locale]}
+                <Text style={{ fontFamily: fonts.titleBold, fontSize: 20, lineHeight: 24, color: BLOCK_TEXT, textAlign: 'center' }}>
+                  {game.id === 'probable' ? (ch.value === me ? t.games.me : partnerName) : ch.label[locale]}
                 </Text>
               </Pressable>
             ))}
           </View>
+          <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '58%', width: 42, height: 42, borderRadius: 21, backgroundColor: '#2E1F3A', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.titleBold, fontSize: 14, color: '#FFF6EC' }}>VS</Text>
+          </View>
         </Card>
       ) : (
-        <Card tone="primary" style={{ alignItems: 'center' }}>
-          <Txt variant="h2">🎉 {t.games.finished}</Txt>
+        <Card tone="butter" style={{ alignItems: 'center' }}>
+          <Txt variant="h2">{t.games.finished}</Txt>
           {game.scoring === 'match' && score.both > 0 ? (
             <Txt variant="h3">{fmt(t.games.score, { m: score.matches, n: score.both })}</Txt>
           ) : null}

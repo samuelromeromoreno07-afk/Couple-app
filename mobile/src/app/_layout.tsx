@@ -104,6 +104,7 @@ function AppNavigator() {
           <Stack.Screen name="doodle" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lists" options={{ presentation: 'modal' }} />
           <Stack.Screen name="widgets" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
       {paired && hatchSeen ? <PartnerToast /> : null}

@@ -34,13 +34,13 @@ export default function Hatch() {
       </Card>
 
       <Card tone="lavender">
-        <Txt variant="h3">📱 {t.hatch.widgetTitle}</Txt>
+        <Txt variant="h3">{t.hatch.widgetTitle}</Txt>
         <Txt>{t.hatch.widgetBody}</Txt>
       </Card>
 
       {Platform.OS !== 'web' && !notifAsked ? (
         <Card tone="sage">
-          <Txt variant="h3">🔔 {t.hatch.notifTitle}</Txt>
+          <Txt variant="h3">{t.hatch.notifTitle}</Txt>
           <Txt>{t.hatch.notifBody}</Txt>
           <Row>
             <Button

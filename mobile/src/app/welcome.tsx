@@ -1,37 +1,41 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PetView } from '@/components/pet';
-import { Button, Card, Screen, Txt } from '@/components/ui';
+import { NestScene } from '@/components/nest';
+import { Button, Txt } from '@/components/ui';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, stroke, useColors } from '@/theme';
 
 export default function Welcome() {
   const { t } = useT();
+  const c = useColors();
   return (
-    <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-      <View style={{ alignItems: 'center', gap: space.sm }}>
-        <PetView pet={null} egg size={150} />
-        <Txt variant="title" center>
-          {t.appName}
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.butter }} edges={['top']}>
+      <NestScene height={380} />
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: c.background,
+          borderTopWidth: stroke.line,
+          borderColor: c.border,
+          borderTopLeftRadius: 36,
+          borderTopRightRadius: 36,
+          padding: space.lg,
+          gap: space.md,
+        }}>
+        <Txt variant="label" color={c.textMuted}>
+          {t.welcome.kicker}
         </Txt>
-        <Txt variant="h3" center>
-          {t.welcome.tagline}
+        <Txt variant="title" style={{ fontSize: 42, lineHeight: 46 }}>
+          {t.welcome.title}
         </Txt>
-      </View>
-      <Card tone="alt" style={{ gap: space.sm }}>
-        {t.welcome.bullets.map((b) => (
-          <Txt key={b}>• {b}</Txt>
-        ))}
-      </Card>
-      <View style={{ gap: space.sm }}>
+        <Txt style={{ fontSize: 17, lineHeight: 24 }}>{t.welcome.tagline}</Txt>
+        <View style={{ flex: 1 }} />
         <Button title={t.welcome.start} onPress={() => router.push({ pathname: '/profile', params: { mode: 'create' } })} />
-        <Button
-          variant="ghost"
-          title={t.welcome.haveCode}
-          onPress={() => router.push({ pathname: '/profile', params: { mode: 'join' } })}
-        />
+        <Button variant="ghost" title={t.welcome.haveCode} onPress={() => router.push({ pathname: '/profile', params: { mode: 'join' } })} />
+        <SafeAreaView edges={['bottom']} />
       </View>
-    </Screen>
+    </SafeAreaView>
   );
 }

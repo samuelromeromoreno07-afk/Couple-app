@@ -1,27 +1,28 @@
 import { randomUUID } from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 
 import { DoodleView, MoodJar } from '@/components/couple';
-import { Button, Card, Chip, DateInput, Input, Row, Screen, SectionTitle, Txt } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { Button, Card, Chip, DateInput, IconButton, Input, Row, Screen, SectionTitle, Txt } from '@/components/ui';
 import { moodMeta, MOODS } from '@/content/moods';
 import { TOUCH_EMOJI } from '@/content/touches';
 import { useCouple } from '@/data/hooks';
 import { requestLocationPermission, shareMyLocation } from '@/data/location';
 import { useApp } from '@/data/store';
 import { daysBetween, daysTogether, nextYearly } from '@/game/dates';
-import type { MoodKey } from '@/game/types';
 import { distanceStatus } from '@/game/distance';
+import type { MoodKey } from '@/game/types';
 import { useT } from '@/i18n';
-import { fonts, radius, space, useColors } from '@/theme';
+import { BLOCK_TEXT, fonts, radius, stroke, useColors } from '@/theme';
 
 const fmtDate = (key: string) => key.split('-').reverse().join('/');
 
 export default function Us() {
   const { t, fmt } = useT();
   const c = useColors();
-  const { state, me, partner, myName, partnerName, today } = useCouple();
+  const { state, me, partner, partnerName, today } = useCouple();
   const publish = useApp((s) => s.publish);
   const [note, setNote] = useState('');
   const [addingDate, setAddingDate] = useState(false);
@@ -35,177 +36,69 @@ export default function Us() {
   const dist = distanceStatus(state.distance, me, partner);
   const myConsent = !!state.distance.consent[me];
   const myPaused = !!state.distance.paused[me];
+  const meetIn = state.meetOn ? daysBetween(today, state.meetOn) : -1;
 
-  // Al entrar en la pestaña, si la distancia está activa, actualizamos la posición.
   useFocusEffect(
     useCallback(() => {
       if (myConsent && !myPaused) shareMyLocation().catch(() => {});
     }, [myConsent, myPaused]),
   );
 
-  // Fechas: aniversario y cumpleaños automáticos + las que añadáis
   const upcoming = [
-    ...(state.startedOn ? [{ id: 'aniv', label: t.us.anniversary, date: state.startedOn, emoji: '💞', removable: false }] : []),
+    ...(state.startedOn ? [{ id: 'aniv', label: t.us.anniversary, date: state.startedOn, removable: false }] : []),
     ...Object.entries(state.profiles).map(([uid, p]) => ({
       id: `bday-${uid}`,
       label: fmt(t.us.birthdayOf, { name: uid === me ? t.common.you : p.name }),
       date: p.birthday,
-      emoji: '🎂',
       removable: false,
     })),
-    ...state.dates.map((d) => ({ id: d.id, label: d.label, date: d.date, emoji: '📌', removable: true })),
+    ...state.dates.map((d) => ({ id: d.id, label: d.label, date: d.date, removable: true })),
   ]
     .map((d) => ({ ...d, next: nextYearly(d.date, today) }))
     .sort((a, b) => a.next.inDays - b.next.inDays);
 
-  const notes = [...state.notes].reverse().slice(0, 30);
-  // Todas las bolitas del tarro, en orden de días
+  const notes = [...state.notes].reverse().slice(0, 20);
   const jar: MoodKey[] = Object.keys(state.moods)
     .sort()
     .flatMap((d) => Object.values(state.moods[d]));
+
+  const send = async () => {
+    if (!note.trim()) return;
+    await publish({ type: 'note', text: note.trim() });
+    setNote('');
+  };
 
   return (
     <Screen>
       <Txt variant="title">{t.us.title}</Txt>
 
-      {/* Contador */}
-      <Card tone="primary" style={{ alignItems: 'center' }}>
-        <Txt style={{ fontFamily: fonts.titleBold, fontSize: 48, lineHeight: 54 }} color={c.primary}>
-          {state.startedOn ? daysTogether(state.startedOn, today) : 0}
-        </Txt>
-        <Txt variant="bodyBold">{t.us.daysTogether}</Txt>
-        {state.startedOn ? <Txt variant="muted">{fmt(t.us.since, { date: fmtDate(state.startedOn) })}</Txt> : null}
+      {/* Contador gigante con cuenta atrás */}
+      <Card tone="coral" style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderRadius: 30, padding: 20 }}>
+        <View>
+          {state.startedOn ? <Txt variant="label">{fmt(t.us.since, { date: fmtDate(state.startedOn) })}</Txt> : null}
+          <Text style={{ fontFamily: fonts.titleBold, fontSize: 72, lineHeight: 76, color: BLOCK_TEXT }}>
+            {state.startedOn ? daysTogether(state.startedOn, today) : 0}
+          </Text>
+          <Txt variant="h3">{t.us.daysTogether}</Txt>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSettingMeet((v) => !v)}
+          style={{ backgroundColor: '#FFF6EC', borderWidth: stroke.line, borderColor: '#2E1F3A', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center', minWidth: 84 }}>
+          <Text style={{ fontFamily: fonts.titleBold, fontSize: 28, lineHeight: 32, color: BLOCK_TEXT }}>{meetIn >= 0 ? meetIn : '+'}</Text>
+          <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 11, lineHeight: 14, color: BLOCK_TEXT, textAlign: 'center' }}>
+            {meetIn > 0 ? t.us.daysToMeet : meetIn === 0 ? t.common.today : t.us.meetSet}
+          </Text>
+        </Pressable>
       </Card>
-
-      {/* Ánimo */}
-      <SectionTitle>{t.us.moodTitle}</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {MOODS.map((m) => {
-          const selected = myMood === m.key;
-          return (
-            <Pressable
-              key={m.key}
-              onPress={() => publish({ type: 'mood', mood: m.key })}
-              style={{
-                alignItems: 'center',
-                width: 76,
-                paddingVertical: 8,
-                borderRadius: radius.md,
-                backgroundColor: selected ? m.color : c.surface,
-                borderWidth: 1.5,
-                borderColor: selected ? m.color : c.border,
-              }}>
-              <Text style={{ fontSize: 28 }}>{m.emoji}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: c.text, textAlign: 'center' }} numberOfLines={2}>
-                {t.us.moods[m.key]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Txt>
-        {fmt(t.us.moodPartner, { name: partnerName })}{' '}
-        {partnerMood ? `${moodMeta(partnerMood).emoji} ${t.us.moods[partnerMood]}` : t.us.moodNone}
-      </Txt>
-      <Card tone="alt">
-        <Row gap={space.md}>
-          <MoodJar moods={jar} height={130} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="bodyBold">🫙 {t.us.moodJar}</Txt>
-            {MOODS.filter((m) => jar.includes(m.key)).map((m) => (
-              <Row key={m.key} gap={6}>
-                <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: m.color }} />
-                <Txt variant="small">
-                  {t.us.moods[m.key]} · {jar.filter((j) => j === m.key).length}
-                </Txt>
-              </Row>
-            ))}
-          </View>
-        </Row>
-      </Card>
-
-      {/* Estado manual */}
-      <SectionTitle>{t.us.status}</SectionTitle>
-      <Row style={{ flexWrap: 'wrap' }}>
-        {t.us.statusOptions.map((s) => (
-          <Chip key={s} label={s} selected={state.status[me] === s} onPress={() => publish({ type: 'status', status: state.status[me] === s ? null : s })} />
-        ))}
-      </Row>
-      {partner && state.status[partner] ? (
-        <Txt>
-          {partnerName}: <Txt variant="bodyBold">{state.status[partner]}</Txt>
-        </Txt>
-      ) : null}
-
-      {/* Notas */}
-      <SectionTitle>{t.us.noteTitle}</SectionTitle>
-      <Input value={note} onChangeText={setNote} placeholder={t.us.notePh} multiline maxLength={280} />
-      <Row>
-        <Button style={{ flex: 1 }} variant="secondary" title={`✏️ ${t.doodle.button}`} onPress={() => router.push('/doodle')} />
-        <Button
-          style={{ flex: 2 }}
-          title={t.common.send}
-          disabled={!note.trim()}
-          onPress={async () => {
-            await publish({ type: 'note', text: note.trim() });
-            setNote('');
-          }}
-        />
-      </Row>
-      <Card tone="lavender" onPress={() => router.push('/lists')}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Txt variant="h3">📝 {t.lists.title}</Txt>
-          <Txt variant="bodyBold">{state.lists.filter((i) => !i.done).length} ›</Txt>
-        </Row>
-        <Txt variant="muted">{t.lists.subtitle}</Txt>
-      </Card>
-      <SectionTitle>{t.us.notesTitle}</SectionTitle>
-      {notes.length === 0 ? <Txt variant="muted">{t.us.noNotes}</Txt> : null}
-      {notes.map((n) => {
-        const mineNote = n.by === me;
-        return (
-          <View
-            key={n.id}
-            style={{
-              alignSelf: mineNote ? 'flex-end' : 'flex-start',
-              maxWidth: '85%',
-              backgroundColor: mineNote ? c.primarySoft : c.surface,
-              borderRadius: radius.md,
-              paddingHorizontal: 14,
-              paddingVertical: 10,
-              borderWidth: 1,
-              borderColor: c.border,
-            }}>
-            {n.kind === 'doodle' && n.paths ? (
-              <DoodleView paths={n.paths} color={n.color ?? '#5B4636'} size={150} />
-            ) : (
-              <Txt>
-                {n.kind === 'touch'
-                  ? `${TOUCH_EMOJI[n.touchKind ?? 'miss_you']} ${t.touches.kinds[n.touchKind ?? 'miss_you']}`
-                  : n.text}
-              </Txt>
-            )}
-            <Txt variant="small" color={c.textMuted}>
-              {new Date(n.at).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
-            </Txt>
-          </View>
-        );
-      })}
-
-      {/* Cuenta atrás */}
-      <SectionTitle>{t.us.meetTitle}</SectionTitle>
-      <Card tone="lavender">
-        {state.meetOn && daysBetween(today, state.meetOn) >= 0 ? (
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Txt variant="h3">
-              {daysBetween(today, state.meetOn) === 0 ? t.us.meetToday : fmt(t.us.meetIn, { n: daysBetween(today, state.meetOn) })}
-            </Txt>
-            <Button variant="ghost" title={t.us.meetClear} onPress={() => publish({ type: 'meet_on', date: null })} />
-          </Row>
-        ) : settingMeet ? (
-          <View style={{ gap: space.sm }}>
-            <DateInput value={null} placeholder={t.common.datePh} onChange={(v) => setMeetDate(v)} />
+      {settingMeet ? (
+        <Card>
+          <Txt variant="label">{t.us.meetSet}</Txt>
+          <DateInput value={null} placeholder={t.common.datePh} onChange={(v) => setMeetDate(v)} />
+          <Row>
             <Button
+              style={{ flex: 1 }}
+              small
               title={t.common.save}
               disabled={!meetDate || daysBetween(today, meetDate) < 0}
               onPress={async () => {
@@ -213,21 +106,133 @@ export default function Us() {
                 setSettingMeet(false);
               }}
             />
-          </View>
-        ) : (
-          <Button variant="secondary" title={t.us.meetSet} onPress={() => setSettingMeet(true)} />
-        )}
-      </Card>
+            {state.meetOn ? (
+              <Button
+                small
+                variant="secondary"
+                title={t.us.meetClear}
+                onPress={async () => {
+                  await publish({ type: 'meet_on', date: null });
+                  setSettingMeet(false);
+                }}
+              />
+            ) : null}
+          </Row>
+        </Card>
+      ) : null}
 
-      {/* Fechas importantes */}
-      <SectionTitle right={<Button variant="ghost" title={`+ ${t.us.addDate}`} onPress={() => setAddingDate((v) => !v)} />}>
-        {t.us.dates}
-      </SectionTitle>
+      {/* Ánimo de los dos */}
+      <Row gap={12}>
+        <MoodCard who={t.common.you} mood={myMood} />
+        <MoodCard who={partnerName} mood={partnerMood} />
+      </Row>
+      <Txt variant="label">{t.us.moodTitle}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {MOODS.map((m) => {
+          const selected = myMood === m.key;
+          return (
+            <Pressable
+              key={m.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => publish({ type: 'mood', mood: m.key })}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                paddingHorizontal: 12,
+                height: 42,
+                borderRadius: radius.pill,
+                backgroundColor: selected ? m.color : c.surface,
+                borderWidth: 2,
+                borderColor: c.border,
+              }}>
+              <Text style={{ fontSize: 18 }}>{m.emoji}</Text>
+              <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 13, color: selected ? BLOCK_TEXT : c.text }}>{t.us.moods[m.key]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* Tarro + estado */}
+      <Row gap={12} style={{ alignItems: 'stretch' }}>
+        <Card tone="sky" style={{ width: 132, alignItems: 'center', borderRadius: 26 }}>
+          <MoodJar moods={jar} height={110} />
+          <Txt variant="small" center>
+            {t.us.moodJar}
+          </Txt>
+        </Card>
+        <Card tone="mint" style={{ flex: 1, borderRadius: 26 }}>
+          <Txt variant="label">{t.us.status}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {t.us.statusOptions.slice(0, 4).map((s) => (
+              <Chip key={s} label={s} selected={state.status[me] === s} onPress={() => publish({ type: 'status', status: state.status[me] === s ? null : s })} style={{ paddingHorizontal: 10, paddingVertical: 6 }} />
+            ))}
+          </View>
+          {partner && state.status[partner] ? (
+            <Txt variant="small">
+              {partnerName}: {state.status[partner]}
+            </Txt>
+          ) : null}
+        </Card>
+      </Row>
+
+      {/* Notas */}
+      <SectionTitle right={<Button variant="ghost" small title={t.lists.open} onPress={() => router.push('/lists')} />}>{t.us.notesTitle}</SectionTitle>
+      <Row>
+        <IconButton label={t.doodle.button} tone="butter" icon={<Icon name="pencil" color={BLOCK_TEXT} />} onPress={() => router.push('/doodle')} size={52} />
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder={t.us.notePh}
+          placeholderTextColor={c.textMuted}
+          maxLength={280}
+          onSubmitEditing={send}
+          returnKeyType="send"
+          accessibilityLabel={t.us.noteTitle}
+          style={{ flex: 1, height: 52, borderWidth: stroke.line, borderColor: c.border, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 15, color: c.text, backgroundColor: c.surface }}
+        />
+        <IconButton label={t.common.send} tone="ink" icon={<Icon name="send" color={c.onInk} />} onPress={send} size={52} />
+      </Row>
+      {notes.length === 0 ? <Txt variant="muted">{t.us.noNotes}</Txt> : null}
+      {notes.map((n) => {
+        const mineNote = n.by === me;
+        return (
+          <View key={n.id} style={{ alignSelf: mineNote ? 'flex-end' : 'flex-start', maxWidth: '82%' }}>
+            {n.kind === 'doodle' && n.paths ? (
+              <DoodleView paths={n.paths} color={n.color ?? '#5B4636'} size={150} />
+            ) : (
+              <View
+                style={{
+                  backgroundColor: mineNote ? c.surface : c.lilac,
+                  borderWidth: stroke.line,
+                  borderColor: c.border,
+                  borderRadius: 20,
+                  borderBottomRightRadius: mineNote ? 6 : 20,
+                  borderBottomLeftRadius: mineNote ? 20 : 6,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                }}>
+                <Text style={{ fontFamily: n.kind === 'touch' ? fonts.bodyExtra : fonts.body, fontSize: 15, lineHeight: 20, color: mineNote ? c.text : BLOCK_TEXT }}>
+                  {n.kind === 'touch' ? `${TOUCH_EMOJI[n.touchKind ?? 'miss_you']} ${t.touches.kinds[n.touchKind ?? 'miss_you']}` : n.text}
+                </Text>
+              </View>
+            )}
+            <Txt variant="small" color={c.textMuted} style={{ textAlign: mineNote ? 'right' : 'left', marginTop: 2 }}>
+              {new Date(n.at).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
+            </Txt>
+          </View>
+        );
+      })}
+
+      {/* Fechas */}
+      <SectionTitle right={<Button variant="ghost" small title={`+ ${t.us.addDate}`} onPress={() => setAddingDate((v) => !v)} />}>{t.us.dates}</SectionTitle>
       {addingDate ? (
         <Card>
           <Input value={newLabel} onChangeText={setNewLabel} placeholder={t.us.dateLabelPh} maxLength={60} />
           <DateInput value={null} placeholder={t.common.datePh} onChange={(v) => setNewDate(v)} />
           <Button
+            small
             title={t.common.save}
             disabled={!newLabel.trim() || !newDate}
             onPress={async () => {
@@ -240,45 +245,49 @@ export default function Us() {
         </Card>
       ) : null}
       {upcoming.map((d) => (
-        <Card key={d.id}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}>
-              <Txt variant="bodyBold">
-                {d.emoji} {d.label}
-              </Txt>
-              <Txt variant="muted">
-                {fmtDate(d.next.day)} · {d.next.inDays === 0 ? t.us.isToday : fmt(t.us.inDays, { n: d.next.inDays })}
-                {d.next.years > 0 ? ` · ${fmt(t.us.years, { n: d.next.years })}` : ''}
-              </Txt>
-            </View>
-            {d.removable ? (
-              <Button variant="ghost" title="✕" onPress={() => publish({ type: 'date_remove', dateId: d.id })} />
-            ) : null}
-          </Row>
+        <Card key={d.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.butter, borderWidth: 2, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.titleBold, fontSize: 20, lineHeight: 22, color: BLOCK_TEXT }}>{d.next.inDays}</Text>
+            <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 9, color: BLOCK_TEXT }}>{t.widgets.days.toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt variant="bodyBold">{d.label}</Txt>
+            <Txt variant="muted">
+              {fmtDate(d.next.day)}
+              {d.next.years > 0 ? ` · ${fmt(t.us.years, { n: d.next.years })}` : ''}
+            </Txt>
+          </View>
+          {d.removable ? (
+            <IconButton label={t.common.delete} icon={<Icon name="close" size={16} color={c.text} />} onPress={() => publish({ type: 'date_remove', dateId: d.id })} size={36} />
+          ) : null}
         </Card>
       ))}
 
       {/* Distancia */}
-      <SectionTitle>📍 {t.us.distance}</SectionTitle>
-      <Card tone="sage">
-        <Txt variant="h3">
-          {dist.kind === 'off'
-            ? t.distance.off
-            : dist.kind === 'waiting_partner'
-              ? fmt(t.distance.waitingPartner, { name: partnerName })
-              : dist.kind === 'paused'
-                ? t.distance.paused
-                : dist.kind === 'unknown'
-                  ? t.distance.unknown
-                  : dist.kind === 'near'
-                    ? t.distance.near
-                    : fmt(t.distance.km, { km: dist.km })}
-        </Txt>
+      <SectionTitle>{t.us.distance}</SectionTitle>
+      <Card tone="sky" style={{ borderRadius: 26 }}>
+        <Row gap={10}>
+          <Icon name="pin" size={24} color={BLOCK_TEXT} fill="#FFF6EC" />
+          <Txt variant="h3" style={{ flex: 1 }}>
+            {dist.kind === 'off'
+              ? t.distance.off
+              : dist.kind === 'waiting_partner'
+                ? fmt(t.distance.waitingPartner, { name: partnerName })
+                : dist.kind === 'paused'
+                  ? t.distance.paused
+                  : dist.kind === 'unknown'
+                    ? t.distance.unknown
+                    : dist.kind === 'near'
+                      ? t.distance.near
+                      : fmt(t.distance.km, { km: dist.km })}
+          </Txt>
+        </Row>
         <Txt variant="small">{t.distance.rules}</Txt>
         {myConsent ? (
           <Row>
             <Button
               style={{ flex: 1 }}
+              small
               variant="secondary"
               title={myPaused ? t.distance.resume : t.distance.pause}
               onPress={async () => {
@@ -286,10 +295,11 @@ export default function Us() {
                 if (myPaused) shareMyLocation(true).catch(() => {});
               }}
             />
-            <Button style={{ flex: 1 }} variant="ghost" title={t.distance.disable} onPress={() => publish({ type: 'distance_consent', enabled: false })} />
+            <Button style={{ flex: 1 }} small variant="ghost" title={t.distance.disable} onPress={() => publish({ type: 'distance_consent', enabled: false })} />
           </Row>
         ) : (
           <Button
+            small
             title={t.distance.enable}
             onPress={() =>
               Alert.alert(t.distance.consentTitle, t.distance.consentBody, [
@@ -311,9 +321,27 @@ export default function Us() {
           />
         )}
       </Card>
-      <Txt variant="small" color={c.textMuted} center>
-        {myName} & {partnerName}
-      </Txt>
     </Screen>
+  );
+}
+
+function MoodCard({ who, mood }: { who: string; mood?: MoodKey }) {
+  const { t } = useT();
+  const c = useColors();
+  const meta = mood ? moodMeta(mood) : null;
+  return (
+    <Card style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 24 }}>
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: meta?.color ?? c.surfaceAlt, borderWidth: 2, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20 }}>{meta?.emoji ?? '·'}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Txt variant="label" color={c.textMuted} numberOfLines={1}>
+          {who}
+        </Txt>
+        <Txt variant="bodyBold" numberOfLines={2} style={{ fontSize: 14, lineHeight: 18 }}>
+          {mood ? t.us.moods[mood] : t.us.moodNone}
+        </Txt>
+      </View>
+    </Card>
   );
 }

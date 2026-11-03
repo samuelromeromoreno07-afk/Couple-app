@@ -33,7 +33,7 @@ export default function Widgets() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Txt variant="title">📱 {t.widgets.title}</Txt>
+        <Txt variant="title">{t.widgets.title}</Txt>
         <Button variant="ghost" title={t.common.close} onPress={() => router.back()} />
       </Row>
       <Txt variant="muted">{t.widgets.subtitle}</Txt>

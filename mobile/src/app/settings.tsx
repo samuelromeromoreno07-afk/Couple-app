@@ -58,8 +58,11 @@ export default function Settings() {
     ]);
 
   return (
-    <Screen>
-      <Txt variant="title">{t.settings.title}</Txt>
+    <Screen edges={['top', 'bottom']}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt variant="title">{t.settings.title}</Txt>
+        <Button variant="ghost" title={t.common.close} onPress={() => router.back()} />
+      </Row>
 
       <Card>
         <Txt variant="bodyBold">{t.settings.profile}</Txt>
@@ -76,7 +79,7 @@ export default function Settings() {
       </Card>
 
       <Card tone="lavender" onPress={() => router.push('/premium')}>
-        <Txt variant="h3">✨ {premium ? t.premium.active : t.premium.title}</Txt>
+        <Txt variant="h3">{premium ? t.premium.active : t.premium.title}</Txt>
         {!premium ? <Txt>{t.premium.subtitle}</Txt> : null}
       </Card>
 

@@ -6,11 +6,10 @@ import { PetView } from '@/components/pet';
 import { Button, Card, Screen, Txt } from '@/components/ui';
 import { simulatePartnerJoin, transport, useApp } from '@/data/store';
 import { useT } from '@/i18n';
-import { fonts, space, useColors } from '@/theme';
+import { fonts, space } from '@/theme';
 
 export default function Invite() {
   const { t, fmt } = useT();
-  const c = useColors();
   const code = useApp((s) => s.code) ?? '';
   const coupleId = useApp((s) => s.coupleId) ?? '';
   const [copied, setCopied] = useState(false);
@@ -35,7 +34,7 @@ export default function Invite() {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}>
-        <Txt style={{ fontFamily: fonts.titleBold, fontSize: 40, letterSpacing: 10 }} color={c.primary}>
+        <Txt style={{ fontFamily: fonts.titleBold, fontSize: 44, lineHeight: 52, letterSpacing: 10 }}>
           {code}
         </Txt>
         <Txt variant="small">{copied ? t.common.copied : t.common.copy}</Txt>

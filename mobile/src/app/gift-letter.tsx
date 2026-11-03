@@ -82,7 +82,7 @@ export default function GiftLetter() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Button variant="ghost" title={`✕ ${t.common.close}`} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
-      <Txt variant="title">💌 {t.gifts.letterTitle}</Txt>
+      <Txt variant="title">{t.gifts.letterTitle}</Txt>
       <Input label={t.gifts.letterTo} value={to} onChangeText={setTo} maxLength={40} />
       <Input value={body} onChangeText={setBody} placeholder={t.gifts.letterBody} multiline maxLength={2000} style={{ minHeight: 220 }} />
       <Button title={t.gifts.preview} disabled={!body.trim() || !to.trim()} onPress={() => setPreview(true)} />

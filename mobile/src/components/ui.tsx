@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -17,25 +17,60 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isValidDayKey, type DayKey } from '@/game/dates';
-import { fonts, radius, space, useColors } from '@/theme';
+import { BLOCK_TEXT, fonts, radius, space, stroke, useColors, type Colors } from '@/theme';
+
+/** Dentro de un bloque de color el texto pasa a tinta oscura (también de noche). */
+const OnBlock = createContext(false);
+
+export type Tone = 'surface' | 'coral' | 'butter' | 'lilac' | 'mint' | 'sky' | 'ink' | 'alt'
+  // alias antiguos
+  | 'primary' | 'lavender' | 'sage';
+
+export function toneColor(c: Colors, tone: Tone): string {
+  switch (tone) {
+    case 'coral':
+    case 'primary':
+      return c.coral;
+    case 'butter':
+      return c.butter;
+    case 'lilac':
+    case 'lavender':
+      return c.lilac;
+    case 'mint':
+    case 'sage':
+      return c.mint;
+    case 'sky':
+      return c.sky;
+    case 'ink':
+      return c.ink;
+    case 'alt':
+      return c.surfaceAlt;
+    default:
+      return c.surface;
+  }
+}
+
+const isBlock = (tone: Tone) => tone !== 'surface' && tone !== 'alt' && tone !== 'ink';
 
 export function Screen({
   children,
   scroll = true,
   edges = ['top'],
   contentStyle,
+  background,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
   contentStyle?: StyleProp<ViewStyle>;
+  background?: string;
 }) {
   const c = useColors();
   const inner = [styles.screenContent, contentStyle];
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={edges}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: background ?? c.background }} edges={edges}>
       {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       ) : (
@@ -45,7 +80,7 @@ export function Screen({
   );
 }
 
-type TxtVariant = 'title' | 'h2' | 'h3' | 'body' | 'bodyBold' | 'small' | 'muted';
+type TxtVariant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'bodyBold' | 'small' | 'muted' | 'label';
 
 export function Txt({
   children,
@@ -63,43 +98,64 @@ export function Txt({
   numberOfLines?: number;
 }) {
   const c = useColors();
+  const onBlock = useContext(OnBlock);
+  const base = onBlock ? BLOCK_TEXT : c.text;
+  const muted = onBlock ? '#4A3A55' : c.textMuted;
   const v: Record<TxtVariant, TextStyle> = {
-    title: { fontFamily: fonts.titleBold, fontSize: 32, lineHeight: 38 },
-    h2: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30 },
-    h3: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24 },
+    display: { fontFamily: fonts.titleBold, fontSize: 56, lineHeight: 60 },
+    title: { fontFamily: fonts.titleBold, fontSize: 34, lineHeight: 38 },
+    h2: { fontFamily: fonts.titleBold, fontSize: 24, lineHeight: 29 },
+    h3: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23 },
     body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
-    bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
-    small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-    muted: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: c.textMuted },
+    bodyBold: { fontFamily: fonts.bodyExtra, fontSize: 16, lineHeight: 22 },
+    small: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18 },
+    muted: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: muted },
+    label: { fontFamily: fonts.bodyExtra, fontSize: 12, lineHeight: 16, letterSpacing: 0.9, textTransform: 'uppercase' },
   };
   return (
     <Text
       numberOfLines={numberOfLines}
-      style={[{ color: c.text }, v[variant], center && { textAlign: 'center' }, color ? { color } : null, style]}>
+      style={[{ color: base }, v[variant], center && { textAlign: 'center' }, color ? { color } : null, style]}>
       {children}
     </Text>
   );
 }
 
+/** Pieza con contorno de tinta. Los tonos de color son bloques sólidos. */
 export function Card({
   children,
   style,
   tone = 'surface',
   onPress,
+  lift,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  tone?: 'surface' | 'primary' | 'lavender' | 'sage' | 'alt';
+  tone?: Tone;
   onPress?: () => void;
+  /** Relieve inferior, para piezas que se pulsan. */
+  lift?: boolean;
 }) {
   const c = useColors();
-  const bg = { surface: c.surface, primary: c.primarySoft, lavender: c.lavenderSoft, sage: c.sageSoft, alt: c.surfaceAlt }[tone];
   const body = (
-    <View style={[styles.card, { backgroundColor: bg, shadowColor: c.shadow, borderColor: c.border }, style]}>{children}</View>
+    <OnBlock.Provider value={isBlock(tone)}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: toneColor(c, tone), borderColor: c.border },
+          (lift || onPress) && { borderBottomWidth: stroke.lift },
+          style,
+        ]}>
+        {children}
+      </View>
+    </OnBlock.Provider>
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ transform: [{ translateY: pressed ? 3 : 0 }] })}>
       {body}
     </Pressable>
   );
@@ -114,20 +170,24 @@ export function Button({
   icon,
   style,
   haptic = true,
+  small,
 }: {
   title: string;
   onPress?: () => unknown;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** primary = tinta; love = coral; secondary = blanco; ghost = solo texto */
+  variant?: 'primary' | 'love' | 'secondary' | 'ghost' | 'danger';
   disabled?: boolean;
   loading?: boolean;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   haptic?: boolean;
+  small?: boolean;
 }) {
   const c = useColors();
   const [busy, setBusy] = useState(false);
-  const bg = { primary: c.primary, secondary: c.surfaceAlt, ghost: 'transparent', danger: 'transparent' }[variant];
-  const fg = { primary: c.primaryText, secondary: c.text, ghost: c.primary, danger: c.danger }[variant];
+  const bg = { primary: c.ink, love: c.coral, secondary: c.surface, ghost: 'transparent', danger: 'transparent' }[variant];
+  const fg = { primary: c.onInk, love: BLOCK_TEXT, secondary: c.text, ghost: c.text, danger: c.danger }[variant];
+  const framed = variant !== 'ghost';
   const isLoading = loading || busy;
   return (
     <Pressable
@@ -147,8 +207,15 @@ export function Button({
       }}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-        variant === 'danger' && { borderWidth: 1.5, borderColor: c.danger },
+        small && { minHeight: 42, paddingHorizontal: space.md },
+        { backgroundColor: bg, opacity: disabled ? 0.4 : 1 },
+        framed && {
+          borderWidth: stroke.line,
+          borderColor: variant === 'danger' ? c.danger : c.border,
+          borderBottomWidth: pressed ? stroke.line : stroke.lift,
+          transform: [{ translateY: pressed ? 3 : 0 }],
+        },
+        !framed && pressed && { opacity: 0.6 },
         style,
       ]}>
       {isLoading ? (
@@ -156,9 +223,45 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text style={{ color: fg, fontFamily: fonts.bodyExtra, fontSize: 16 }}>{title}</Text>
+          <Text style={{ color: fg, fontFamily: fonts.title, fontSize: small ? 15 : 17 }}>{title}</Text>
         </View>
       )}
+    </Pressable>
+  );
+}
+
+/** Botón redondo solo con icono (siempre con etiqueta accesible). */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  tone = 'surface',
+  size = 44,
+}: {
+  icon: ReactNode;
+  label: string;
+  onPress?: () => void;
+  tone?: Tone;
+  size?: number;
+}) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: stroke.line,
+        borderColor: c.border,
+        backgroundColor: toneColor(c, tone),
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: [{ translateY: pressed ? 2 : 0 }],
+      })}>
+      {icon}
     </Pressable>
   );
 }
@@ -168,18 +271,22 @@ export function Input(props: TextInputProps & { label?: string; error?: string |
   const { label, error, style, ...rest } = props;
   return (
     <View style={{ gap: space.xs }}>
-      {label ? <Txt variant="bodyBold">{label}</Txt> : null}
+      {label ? <Txt variant="label">{label}</Txt> : null}
       <TextInput
         placeholderTextColor={c.textMuted}
         {...rest}
         style={[
           styles.input,
           { backgroundColor: c.surface, color: c.text, borderColor: error ? c.danger : c.border },
-          rest.multiline && { minHeight: 96, textAlignVertical: 'top' },
+          rest.multiline && { minHeight: 100, textAlignVertical: 'top', borderRadius: radius.md },
           style,
         ]}
       />
-      {error ? <Txt variant="small" color={c.danger}>{error}</Txt> : null}
+      {error ? (
+        <Txt variant="small" color={c.danger}>
+          {error}
+        </Txt>
+      ) : null}
     </View>
   );
 }
@@ -226,8 +333,16 @@ export function ProgressBar({ value, color, height = 10 }: { value: number; colo
   const c = useColors();
   const pct = Math.max(0, Math.min(1, value));
   return (
-    <View style={{ height, borderRadius: radius.pill, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.pill, backgroundColor: color }} />
+    <View
+      style={{
+        height,
+        borderRadius: radius.pill,
+        backgroundColor: c.surface,
+        borderWidth: 2,
+        borderColor: c.border,
+        overflow: 'hidden',
+      }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: color }} />
     </View>
   );
 }
@@ -246,13 +361,15 @@ export function Chip({
   const c = useColors();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
       onPress={onPress}
       style={[
         styles.chip,
-        { backgroundColor: selected ? c.primary : c.surface, borderColor: selected ? c.primary : c.border },
+        { backgroundColor: selected ? c.ink : c.surface, borderColor: c.border },
         style,
       ]}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: selected ? c.primaryText : c.text }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 14, color: selected ? c.onInk : c.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -264,36 +381,33 @@ export function Row({ children, gap = space.sm, style }: { children: ReactNode; 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
-      <Txt variant="h3">{children}</Txt>
+      <Txt variant="label">{children}</Txt>
       {right}
     </Row>
   );
 }
 
-export function Badge({ label, tone = 'lavender' }: { label: string; tone?: 'lavender' | 'primary' | 'sage' }) {
+export function Badge({ label, tone = 'ink' }: { label: string; tone?: 'ink' | 'lavender' | 'primary' | 'sage' | 'butter' }) {
   const c = useColors();
-  const bg = { lavender: c.lavender, primary: c.primary, sage: c.sage }[tone];
+  const bg = { ink: c.ink, lavender: c.lilac, primary: c.coral, sage: c.mint, butter: c.butter }[tone];
+  const fg = tone === 'ink' ? c.butter : BLOCK_TEXT;
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 }}>
-      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 11, color: '#fff' }}>{label}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, borderWidth: tone === 'ink' ? 0 : 2, borderColor: c.border }}>
+      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 11, letterSpacing: 0.6, color: fg }}>{label.toUpperCase()}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screenContent: { padding: space.md, paddingBottom: space.xl * 2, gap: space.md },
+  screenContent: { padding: space.md, paddingBottom: 120, gap: space.md },
   card: {
     borderRadius: radius.lg,
     padding: space.md,
     gap: space.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    borderWidth: stroke.line,
   },
   button: {
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: radius.pill,
     paddingHorizontal: space.lg,
     alignItems: 'center',
@@ -301,12 +415,12 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   input: {
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
+    borderWidth: stroke.line,
+    borderRadius: radius.pill,
+    paddingHorizontal: 18,
     paddingVertical: 14,
-    fontFamily: fonts.body,
+    fontFamily: fonts.bodyBold,
     fontSize: 16,
   },
-  chip: { borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderWidth: 2, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
 });

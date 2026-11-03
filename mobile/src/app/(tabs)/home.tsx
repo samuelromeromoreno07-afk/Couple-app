@@ -1,28 +1,38 @@
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/couple';
-import { petMood, PetView } from '@/components/pet';
-import { Badge, Button, Card, ProgressBar, Row, Screen, Txt } from '@/components/ui';
+import { Icon, type IconName } from '@/components/icons';
+import { petMood } from '@/components/pet';
+import { Room } from '@/components/room';
+import { Button, Card, IconButton, Row, Screen, Txt } from '@/components/ui';
 import { challengeOfDay } from '@/content/questions';
 import { TOUCH_EMOJI } from '@/content/touches';
 import { useCouple } from '@/data/hooks';
 import { useApp } from '@/data/store';
-import { itemById, slotId } from '@/game/catalog';
+import { slotId } from '@/game/catalog';
 import { daysBetween, daysTogether, toDayKey } from '@/game/dates';
 import { distanceStatus } from '@/game/distance';
 import { coupleLevel, stageProgress } from '@/game/rules';
 import type { CareAction, TouchKind } from '@/game/types';
 import { useT } from '@/i18n';
-import { fonts, radius, space, useColors } from '@/theme';
+import { BLOCK_TEXT, fonts, radius, stroke, useColors, type Colors } from '@/theme';
 
-const CARE: { action: CareAction; emoji: string }[] = [
-  { action: 'comer', emoji: '🍓' },
-  { action: 'banar', emoji: '🛁' },
-  { action: 'jugar', emoji: '🎾' },
-  { action: 'dormir', emoji: '🌙' },
+const CARE: { action: CareAction; icon: IconName }[] = [
+  { action: 'comer', icon: 'food' },
+  { action: 'banar', icon: 'bath' },
+  { action: 'jugar', icon: 'ball' },
+  { action: 'dormir', icon: 'moon' },
 ];
+
+const TOUCH_TONE = (c: Colors): Record<TouchKind, string> => ({
+  miss_you: c.coral,
+  hug: c.butter,
+  kiss: c.lilac,
+  good_morning: c.sky,
+  good_night: c.mint,
+});
 
 export default function Home() {
   const { t, fmt, locale } = useT();
@@ -41,12 +51,23 @@ export default function Home() {
   const partnerAnsweredToday = !!(partner && state.answers[today]?.[partner]);
   const challenge = challengeOfDay(coupleId, today);
   const challengeDone = !!state.challenges[today];
-  const lastFromPartner = state.lastEvent && state.lastEvent.by === partner ? state.lastEvent.id : null;
+  const lastEv = state.lastEvent;
+  const fromPartner = lastEv && lastEv.by === partner ? lastEv : null;
   const careToday = state.care[today] ?? {};
   const touchesToday = state.notes.filter((n) => n.kind === 'touch' && toDayKey(new Date(n.at)) === today).length;
   const gift = state.dailyGifts[today]?.[me];
   const dist = distanceStatus(state.distance, me, partner);
   const meetIn = state.meetOn ? daysBetween(today, state.meetOn) : -1;
+  const items = Array.from({ length: 6 }, (_, i) => state.placed[slotId('habitacion', i)]).filter(Boolean) as string[];
+  const tones = TOUCH_TONE(c);
+
+  // La mascota cuenta lo último que ha pasado
+  const bubble =
+    fromPartner?.type === 'touch'
+      ? fmt(t.touches.received[fromPartner.kind ?? 'miss_you'], { name: partnerName })
+      : fromPartner?.type === 'note'
+        ? `${partnerName}: «${fromPartner.text.slice(0, 40)}»`
+        : t.pet.mood[petMood(pet)];
 
   const streakText = streak.doneToday
     ? t.home.streakDone
@@ -57,140 +78,89 @@ export default function Home() {
         : t.home.streakStart;
 
   return (
-    <Screen>
-      {/* Pareja: avatares con el ánimo de hoy, como en Couple Joy */}
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <Badge label={fmt(t.home.level, { n: level.level })} />
-        <Txt variant="bodyBold">✨ {state.chispas}</Txt>
-      </Row>
-      <Pressable onPress={() => router.navigate('/us')} style={{ alignItems: 'center', gap: space.xs }}>
-        <Row gap={space.md}>
-          <Avatar name={myName} mood={state.moods[today]?.[me]} tone="primary" />
-          <Text style={{ fontSize: 26 }}>💞</Text>
-          <Avatar name={partnerName} mood={partner ? state.moods[today]?.[partner] : undefined} tone="lavender" />
-        </Row>
-        <Txt variant="h3">
-          {myName} & {partnerName}
-        </Txt>
-        <Txt variant="muted">{fmt(t.home.daysTogether, { n: together })}</Txt>
-      </Pressable>
-
-      {/* La mascota en su habitación */}
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <View style={{ backgroundColor: c.surfaceAlt, paddingTop: space.md, alignItems: 'center' }}>
-          <Row gap={space.sm} style={{ minHeight: 34 }}>
-            {Array.from({ length: 6 }, (_, i) => {
-              const id = state.placed[slotId('habitacion', i)];
-              return id ? (
-                <Text key={i} style={{ fontSize: 28 }}>
-                  {itemById(id)?.emoji}
-                </Text>
-              ) : null;
-            })}
-          </Row>
-          <PetView pet={pet} size={140} bounceKey={lastFromPartner} />
-          {/* Suelo */}
-          <View style={{ alignSelf: 'stretch', height: 16, backgroundColor: c.border }} />
-        </View>
-        <View style={{ padding: space.md, gap: space.sm }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <View>
-              <Txt variant="h2">{petName}</Txt>
-              <Txt variant="muted">{t.pet.stages[stage.stage]}</Txt>
-            </View>
-            <Button
-              variant="secondary"
-              title={`👒 ${t.wardrobe.tab}`}
-              onPress={() => router.push({ pathname: '/shop', params: { tab: 'mascota' } })}
-              style={{ minHeight: 40, paddingHorizontal: space.md }}
-            />
-          </Row>
-          <ProgressBar value={stage.progress} color={c.lavender} height={6} />
-          <Txt>{t.pet.mood[petMood(pet)]}</Txt>
-          <Row gap={space.sm}>
-            {(['carino', 'conversacion', 'diversion'] as const).map((bar) => (
-              <View key={bar} style={{ flex: 1, gap: 4 }}>
-                <Txt variant="small">
-                  {bar === 'carino' ? '💗' : bar === 'conversacion' ? '💬' : '🎈'} {t.pet.bars[bar]}
-                </Txt>
-                <ProgressBar
-                  value={pet[bar] / 100}
-                  color={bar === 'carino' ? c.primary : bar === 'conversacion' ? c.lavender : c.sage}
-                />
+    <Screen contentStyle={{ gap: 14 }}>
+      {/* Pareja */}
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/us')}>
+          <Row gap={12}>
+            <View style={{ flexDirection: 'row' }}>
+              <Avatar name={myName} mood={state.moods[today]?.[me]} tone="primary" size={44} />
+              <View style={{ marginLeft: -12 }}>
+                <Avatar name={partnerName} mood={partner ? state.moods[today]?.[partner] : undefined} tone="lavender" size={44} />
               </View>
-            ))}
+            </View>
+            <View>
+              <Txt variant="h3">
+                {myName} & {partnerName}
+              </Txt>
+              <Txt variant="muted">{fmt(t.home.daysTogether, { n: together })}</Txt>
+            </View>
           </Row>
-        </View>
-      </Card>
+        </Pressable>
+        <Row>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surface, borderWidth: 2, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
+            <Icon name="sparkle" size={16} color={c.text} fill={c.butter} />
+            <Text style={{ fontFamily: fonts.titleBold, fontSize: 15, color: c.text }}>{state.chispas}</Text>
+          </View>
+          <IconButton label={t.settings.title} icon={<Icon name="settings" size={20} color={c.text} />} onPress={() => router.push('/settings')} size={40} />
+        </Row>
+      </Row>
+
+      {/* Habitación */}
+      <Room
+        pet={pet}
+        items={items}
+        bubble={bubble}
+        name={petName}
+        stageLabel={`${t.pet.stages[stage.stage]} · ${fmt(t.home.level, { n: level.level })}`}
+        stageProgress={stage.progress}
+        bounceKey={fromPartner?.id ?? null}
+      />
 
       {/* Cuidados */}
-      <Txt variant="h3">{fmt(t.care.title, { name: petName })}</Txt>
-      <Row style={{ justifyContent: 'space-between' }}>
-        {CARE.map(({ action, emoji }) => {
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {CARE.map(({ action, icon }) => {
           const who = careToday[action] ?? [];
           const mine = who.includes(me);
+          const theirs = !!partner && who.includes(partner);
           return (
             <Pressable
               key={action}
+              accessibilityRole="button"
+              accessibilityLabel={t.care.actions[action]}
+              accessibilityState={{ disabled: mine }}
               disabled={mine}
               onPress={() => publish({ type: 'pet_care', action })}
-              style={({ pressed }) => ({ alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
-              <View
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: 32,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: mine ? c.sageSoft : c.surface,
-                  borderWidth: 2,
-                  borderColor: mine ? c.sage : c.border,
-                }}>
-                <Text style={{ fontSize: 28 }}>{mine ? '✓' : emoji}</Text>
-              </View>
-              <Txt variant="small">{t.care.actions[action]}</Txt>
-              {partner && who.includes(partner) ? <Text style={{ fontSize: 10 }}>💜</Text> : null}
+              style={({ pressed }) => ({
+                flex: 1,
+                height: 80,
+                borderRadius: 22,
+                borderWidth: stroke.line,
+                borderBottomWidth: pressed || mine ? stroke.line : stroke.lift,
+                borderColor: c.border,
+                backgroundColor: mine ? c.mint : c.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                transform: [{ translateY: pressed || mine ? 3 : 0 }],
+              })}>
+              <Icon name={mine ? 'check' : icon} size={26} color={mine ? BLOCK_TEXT : c.text} />
+              <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 12, color: mine ? BLOCK_TEXT : c.text }}>{t.care.actions[action]}</Text>
+              {theirs ? (
+                <View style={{ position: 'absolute', top: -7, right: -5, width: 20, height: 20, borderRadius: 10, backgroundColor: c.lilac, borderWidth: 2, borderColor: c.border }} />
+              ) : null}
             </Pressable>
           );
         })}
-      </Row>
-
-      {/* Love bombs */}
-      <Txt variant="h3">{t.touches.title}</Txt>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        {(Object.keys(TOUCH_EMOJI) as TouchKind[]).map((kind) => (
-          <Pressable
-            key={kind}
-            onPress={async () => {
-              await publish({ type: 'touch', kind });
-              setSent(kind);
-              setTimeout(() => setSent(null), 1500);
-            }}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              paddingHorizontal: 14,
-              paddingVertical: 10,
-              borderRadius: radius.pill,
-              backgroundColor: sent === kind ? c.primary : c.primarySoft,
-              transform: [{ scale: pressed ? 0.95 : 1 }],
-            })}>
-            <Text style={{ fontSize: 18 }}>{TOUCH_EMOJI[kind]}</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, color: sent === kind ? c.primaryText : c.text }}>
-              {sent === kind ? t.touches.sent : t.touches.kinds[kind]}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Txt variant="muted">{fmt(t.touches.today, { n: touchesToday })}</Txt>
+      </View>
 
       {/* Mosaico tipo widgets */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Tile tone="primary" title={`🔥 ${t.home.streak}`} big={String(streak.days)} sub={streakText} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        <Tile tone="butter" label={t.home.streak} icon="flame" big={String(streak.days)} sub={streakText} />
         <Tile
-          tone="lavender"
-          title={`💬 ${t.home.questionCta}`}
+          tone="lilac"
+          label={t.home.questionCta}
+          icon="chat"
           big={answeredToday ? '✓' : '?'}
           sub={
             answeredToday
@@ -202,77 +172,155 @@ export default function Home() {
           onPress={() => router.navigate('/question')}
         />
         <Tile
-          tone="sage"
-          title={`🎁 ${t.dailyGift.title}`}
-          big={gift !== undefined ? `+${gift}` : '🎁'}
-          sub={gift !== undefined ? t.dailyGift.comeBack : t.dailyGift.open}
+          tone="mint"
+          label={t.dailyGift.title}
+          icon="gift"
+          big={gift !== undefined ? `+${gift}` : t.dailyGift.open}
+          sub={gift !== undefined ? t.dailyGift.comeBack : t.home.chispas}
           onPress={gift === undefined ? () => publish({ type: 'daily_gift' }) : undefined}
         />
         {meetIn >= 0 ? (
           <Tile
-            tone="alt"
-            title={`⏳ ${t.us.meetTitle}`}
+            tone="sky"
+            label={t.us.meetTitle}
+            icon="calendar"
             big={String(meetIn)}
             sub={meetIn === 0 ? t.us.meetToday : fmt(t.us.meetIn, { n: meetIn })}
             onPress={() => router.navigate('/us')}
           />
         ) : (
           <Tile
-            tone="alt"
-            title={`📍 ${t.us.distance}`}
-            big={dist.kind === 'km' ? `${dist.km} km` : dist.kind === 'near' ? '💞' : '—'}
-            sub={dist.kind === 'off' ? t.distance.enable : dist.kind === 'paused' ? t.distance.paused : ''}
+            tone="sky"
+            label={t.us.distance}
+            icon="pin"
+            big={dist.kind === 'km' ? `${dist.km} km` : dist.kind === 'near' ? '<1 km' : '—'}
+            sub={dist.kind === 'off' ? t.distance.enable : dist.kind === 'paused' ? t.distance.paused : partnerName}
             onPress={() => router.navigate('/us')}
           />
         )}
       </View>
 
+      {/* Love bombs */}
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt variant="label">{t.touches.title}</Txt>
+        <Txt variant="small" color={c.textMuted}>
+          {fmt(t.touches.today, { n: touchesToday })}
+        </Txt>
+      </Row>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
+        {(Object.keys(TOUCH_EMOJI) as TouchKind[]).map((kind) => (
+          <Pressable
+            key={kind}
+            accessibilityRole="button"
+            onPress={async () => {
+              await publish({ type: 'touch', kind });
+              setSent(kind);
+              setTimeout(() => setSent(null), 1500);
+            }}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 14,
+              height: 46,
+              borderRadius: radius.pill,
+              borderWidth: stroke.line,
+              borderBottomWidth: pressed ? stroke.line : 5,
+              borderColor: c.border,
+              backgroundColor: sent === kind ? c.ink : tones[kind],
+              transform: [{ translateY: pressed ? 2 : 0 }],
+            })}>
+            <Text style={{ fontSize: 18 }}>{TOUCH_EMOJI[kind]}</Text>
+            <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 14, color: sent === kind ? c.onInk : BLOCK_TEXT }}>
+              {sent === kind ? t.touches.sent : t.touches.kinds[kind]}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
       {/* Reto del día */}
-      <Card tone="sage">
-        <Txt variant="h3">🎯 {t.home.challenge}</Txt>
-        <Txt>{locale === 'en' ? challenge.en : challenge.es}</Txt>
+      <Card tone="coral" style={{ gap: 10 }}>
+        <Txt variant="label">{t.home.challenge}</Txt>
+        <Txt variant="h3">{locale === 'en' ? challenge.en : challenge.es}</Txt>
         {challengeDone ? (
-          <Txt variant="bodyBold">{t.home.challengeCompleted}</Txt>
+          <Row gap={6}>
+            <Icon name="check" size={18} color={BLOCK_TEXT} />
+            <Txt variant="bodyBold">{t.home.challengeCompleted}</Txt>
+          </Row>
         ) : (
-          <Button variant="secondary" title={t.home.challengeDone} onPress={() => publish({ type: 'challenge_done', challengeId: challenge.id })} />
+          <Button variant="primary" small title={t.home.challengeDone} onPress={() => publish({ type: 'challenge_done', challengeId: challenge.id })} />
         )}
       </Card>
 
-      <Row>
-        <Button style={{ flex: 1 }} variant="secondary" title={`🏡 ${t.home.decorate}`} onPress={() => router.push('/shop')} />
-        <Button style={{ flex: 1 }} variant="secondary" title={`📱 ${t.widgets.cta}`} onPress={() => router.push('/widgets')} />
-      </Row>
+      {/* Accesos */}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Shortcut icon="home" label={t.home.decorate} onPress={() => router.push('/shop')} />
+        <Shortcut icon="hanger" label={t.wardrobe.tab} onPress={() => router.push({ pathname: '/shop', params: { tab: 'mascota' } })} />
+        <Shortcut icon="phone" label={t.widgets.title} onPress={() => router.push('/widgets')} />
+      </View>
     </Screen>
   );
 }
 
 function Tile({
-  title,
+  label,
+  icon,
   big,
   sub,
   tone,
   onPress,
 }: {
-  title: string;
+  label: string;
+  icon: IconName;
   big: string;
   sub: string;
-  tone: 'primary' | 'lavender' | 'sage' | 'alt';
+  tone: 'butter' | 'lilac' | 'mint' | 'sky';
   onPress?: () => void;
-}): ReactNode {
-  const c = useColors();
+}) {
   return (
-    <View style={{ width: '48.5%' }}>
-      <Card tone={tone} onPress={onPress} style={{ minHeight: 132, justifyContent: 'space-between' }}>
-        <Txt variant="small" style={{ fontFamily: fonts.bodyBold }} numberOfLines={1}>
-          {title}
-        </Txt>
-        <Text style={{ fontFamily: fonts.titleBold, fontSize: 34, color: c.text }} numberOfLines={1}>
+    <View style={{ width: '47.9%' }}>
+      <Card tone={tone} onPress={onPress} style={{ height: 124, justifyContent: 'space-between', padding: 14, borderRadius: 26 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt variant="label" numberOfLines={1} style={{ flex: 1 }}>
+            {label}
+          </Txt>
+          <Icon name={icon} size={20} color={BLOCK_TEXT} fill="#FFF6EC" />
+        </Row>
+        <Text style={{ fontFamily: fonts.titleBold, fontSize: 36, lineHeight: 40, color: BLOCK_TEXT }} numberOfLines={1} adjustsFontSizeToFit>
           {big}
         </Text>
-        <Txt variant="small" numberOfLines={2}>
+        <Txt variant="small" numberOfLines={1}>
           {sub}
         </Txt>
       </Card>
     </View>
   );
 }
+
+function Shortcut({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        height: 72,
+        borderRadius: 22,
+        borderWidth: stroke.line,
+        borderBottomWidth: pressed ? stroke.line : stroke.lift,
+        borderColor: c.border,
+        backgroundColor: c.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+        transform: [{ translateY: pressed ? 3 : 0 }],
+      })}>
+      <Icon name={icon} size={22} color={c.text} />
+      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 12, color: c.text }} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+

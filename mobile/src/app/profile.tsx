@@ -2,16 +2,18 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, DateInput, Input, Screen, Txt } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { Button, IconButton, DateInput, Input, Screen, Txt } from '@/components/ui';
 import { useToday } from '@/data/hooks';
 import { useApp } from '@/data/store';
 import { ageOn, daysBetween } from '@/game/dates';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, useColors } from '@/theme';
 
 export default function ProfileStep() {
   const { mode } = useLocalSearchParams<{ mode: 'create' | 'join' }>();
   const { t } = useT();
+  const c = useColors();
   const today = useToday();
   const draft = useApp((s) => s.draft);
   const setDraft = useApp((s) => s.setDraft);
@@ -39,7 +41,7 @@ export default function ProfileStep() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Button variant="ghost" title={`← ${t.common.back}`} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      <IconButton label={t.common.back} icon={<Icon name="back" color={c.text} />} onPress={() => router.back()} />
       <Txt variant="title">{t.profile.title}</Txt>
       <View style={{ gap: space.md }}>
         <Input label={t.profile.name} placeholder={t.profile.namePh} value={name} onChangeText={setName} autoCapitalize="words" maxLength={40} />

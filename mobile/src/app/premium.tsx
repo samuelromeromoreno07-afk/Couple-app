@@ -38,7 +38,7 @@ export default function Premium() {
       </View>
       <Card tone="lavender">
         {t.premium.features.map((f) => (
-          <Txt key={f}>✨ {f}</Txt>
+          <Txt key={f}>• {f}</Txt>
         ))}
       </Card>
       {premium ? (
