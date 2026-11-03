@@ -50,7 +50,15 @@
           "locationWhenInUsePermission": "Nido calcula la distancia aproximada con tu pareja solo si los dos lo activáis. Nunca se guarda tu ubicación exacta."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Nido usa tus fotos solo cuando eliges una para mandársela a tu pareja o guardarla en vuestros recuerdos.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
