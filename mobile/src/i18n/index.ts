@@ -1,4 +1,5 @@
 import { getLocales } from 'expo-localization';
+import { createContext, useContext } from 'react';
 
 import { useApp } from '@/data/store';
 
@@ -32,9 +33,13 @@ export function fmt(text: string, vars?: Record<string, string | number>): strin
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
 }
 
+/** Fuerza un idioma en una parte de la app (p. ej. un regalo abierto desde un enlace). */
+export const LocaleOverride = createContext<Locale | null>(null);
+
 export function useT() {
   const pref = useApp((s) => s.locale);
-  const locale: Locale = pref ?? deviceLocale();
+  const override = useContext(LocaleOverride);
+  const locale: Locale = override ?? pref ?? deviceLocale();
   return { t: dicts[locale], locale, fmt };
 }
 

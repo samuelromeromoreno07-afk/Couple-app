@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View, type GestureResponderEvent } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -24,58 +24,61 @@ const DARK: Theme[] = ['wood', 'night'];
 
 /* ─────────────── Fondos ─────────────── */
 function Backdrop({ theme }: { theme: Theme }) {
+  // Identificadores únicos: en web varios SVG con el mismo id se pisan entre sí
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const id = (name: string) => `${name}${uid}`;
   return (
     <Svg style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="0 0 390 844">
       <Defs>
-        <LinearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={id('wood')} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#7A4E2E" />
           <Stop offset="1" stopColor="#3A2213" />
         </LinearGradient>
-        <RadialGradient id="woodGlow" cx="0.5" cy="0.42" r="0.6">
+        <RadialGradient id={id('woodGlow')} cx="0.5" cy="0.42" r="0.6">
           <Stop offset="0" stopColor="#FFD9A0" stopOpacity="0.35" />
           <Stop offset="1" stopColor="#FFD9A0" stopOpacity="0" />
         </RadialGradient>
-        <LinearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={id('night')} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#0E0B26" />
           <Stop offset="0.6" stopColor="#272062" />
           <Stop offset="1" stopColor="#14112F" />
         </LinearGradient>
-        <RadialGradient id="nightGlow" cx="0.55" cy="0.45" r="0.55">
+        <RadialGradient id={id('nightGlow')} cx="0.55" cy="0.45" r="0.55">
           <Stop offset="0" stopColor="#8C7BFF" stopOpacity="0.28" />
           <Stop offset="1" stopColor="#8C7BFF" stopOpacity="0" />
         </RadialGradient>
-        <Pattern id="dots" patternUnits="userSpaceOnUse" width="36" height="36">
+        <Pattern id={id('dots')} patternUnits="userSpaceOnUse" width="36" height="36">
           <Rect width="36" height="36" fill="#FFF8EE" />
           <Circle cx="9" cy="9" r="3" fill="#F7B6C8" />
           <Circle cx="27" cy="27" r="3" fill="#A9D3F5" />
           <Circle cx="27" cy="9" r="2.4" fill="#F6D58A" />
           <Circle cx="9" cy="27" r="2.4" fill="#B9E2C8" />
         </Pattern>
-        <Pattern id="gingham" patternUnits="userSpaceOnUse" width="40" height="40">
+        <Pattern id={id('gingham')} patternUnits="userSpaceOnUse" width="40" height="40">
           <Rect width="40" height="40" fill="#FBE4EA" />
           <Rect width="20" height="40" fill="#F4C3D1" opacity="0.55" />
           <Rect width="40" height="20" fill="#F4C3D1" opacity="0.55" />
         </Pattern>
-        <Pattern id="stripes" patternUnits="userSpaceOnUse" width="34" height="34">
+        <Pattern id={id('stripes')} patternUnits="userSpaceOnUse" width="34" height="34">
           <Rect width="34" height="34" fill="#FCEFF3" />
           <Rect width="17" height="34" fill="#F7DCE5" />
         </Pattern>
-        <RadialGradient id="paperGlow" cx="0.5" cy="0.35" r="0.75">
+        <RadialGradient id={id('paperGlow')} cx="0.5" cy="0.35" r="0.75">
           <Stop offset="0" stopColor="#F8EFE2" />
           <Stop offset="1" stopColor="#E7D6BE" />
         </RadialGradient>
-        <RadialGradient id="blushGlow" cx="0.3" cy="0.2" r="0.9">
+        <RadialGradient id={id('blushGlow')} cx="0.3" cy="0.2" r="0.9">
           <Stop offset="0" stopColor="#FFF1F3" />
           <Stop offset="1" stopColor="#F7D9E1" />
         </RadialGradient>
       </Defs>
       {theme === 'wood' ? (
         <>
-          <Rect width="390" height="844" fill="url(#wood)" />
+          <Rect width="390" height="844" fill={`url(#${id('wood')})`} />
           {Array.from({ length: 9 }, (_, i) => (
             <Line key={i} x1="0" y1={60 + i * 95} x2="390" y2={40 + i * 97} stroke="#2A160A" strokeOpacity="0.18" strokeWidth="1.5" />
           ))}
-          <Rect width="390" height="844" fill="url(#woodGlow)" />
+          <Rect width="390" height="844" fill={`url(#${id('woodGlow')})`} />
           {[[60, 160, 34], [320, 120, 22], [300, 520, 40], [80, 600, 26], [200, 90, 18], [340, 700, 30]].map(([x, y, r], i) => (
             <Circle key={i} cx={x} cy={y} r={r} fill="#FFE2B3" opacity="0.12" />
           ))}
@@ -83,18 +86,18 @@ function Backdrop({ theme }: { theme: Theme }) {
       ) : null}
       {theme === 'night' ? (
         <>
-          <Rect width="390" height="844" fill="url(#night)" />
-          <Rect width="390" height="844" fill="url(#nightGlow)" />
+          <Rect width="390" height="844" fill={`url(#${id('night')})`} />
+          <Rect width="390" height="844" fill={`url(#${id('nightGlow')})`} />
           {Array.from({ length: 70 }, (_, i) => (
             <Circle key={i} cx={(i * 53) % 390} cy={(i * 97) % 844} r={(i % 3) * 0.5 + 0.6} fill="#FFFFFF" opacity={0.35 + (i % 4) * 0.12} />
           ))}
         </>
       ) : null}
-      {theme === 'dots' ? <Rect width="390" height="844" fill="url(#dots)" /> : null}
-      {theme === 'gingham' ? <Rect width="390" height="844" fill="url(#gingham)" /> : null}
-      {theme === 'stripes' ? <Rect width="390" height="844" fill="url(#stripes)" /> : null}
-      {theme === 'paper' ? <Rect width="390" height="844" fill="url(#paperGlow)" /> : null}
-      {theme === 'blush' ? <Rect width="390" height="844" fill="url(#blushGlow)" /> : null}
+      {theme === 'dots' ? <Rect width="390" height="844" fill={`url(#${id('dots')})`} /> : null}
+      {theme === 'gingham' ? <Rect width="390" height="844" fill={`url(#${id('gingham')})`} /> : null}
+      {theme === 'stripes' ? <Rect width="390" height="844" fill={`url(#${id('stripes')})`} /> : null}
+      {theme === 'paper' ? <Rect width="390" height="844" fill={`url(#${id('paperGlow')})`} /> : null}
+      {theme === 'blush' ? <Rect width="390" height="844" fill={`url(#${id('blushGlow')})`} /> : null}
     </Svg>
   );
 }
@@ -400,7 +403,7 @@ function Constellations({ data, from, to, song }: { data: Extract<GiftData, { te
 /* ─────────────── Globos (caja de regalo y globos con brillo) ─────────────── */
 const BALLOON_TONES = ['#7FB2E8', '#B49AE0', '#86C79B', '#E8C35B', '#E58E6B', '#E99ABB', '#E9E4DC', '#C2456A'];
 function Balloon({ tone, size = 74 }: { tone: string; size?: number }) {
-  const id = `b${tone.slice(1)}`;
+  const id = `b${tone.slice(1)}${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <Svg width={size} height={size * 1.7} viewBox="0 0 74 126">
       <Defs>
@@ -479,6 +482,7 @@ const NOTE_TONES = ['#F7C9D4', '#D9CCF2', '#FBE3B4', '#C9E6D3', '#CFE2F4'];
 function Jar({ data, from, to, song }: { data: Extract<GiftData, { template: 'tarro' }> } & Common) {
   const { t, fmt } = useT();
   const [order] = useState(() => data.reasons.map((_, i) => i).sort(() => Math.random() - 0.5));
+  const cloth = `cloth${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [shown, setShown] = useState(0);
   const [open, setOpen] = useState(false);
   const left = data.reasons.length - shown;
@@ -505,7 +509,7 @@ function Jar({ data, from, to, song }: { data: Extract<GiftData, { template: 'ta
         <Pressable accessibilityRole="button" accessibilityLabel={t.giftFlow.tarro.tapJar} onPress={pull} style={{ alignItems: 'center' }}>
           <Svg width={210} height={260} viewBox="0 0 210 260">
             <Defs>
-              <Pattern id="cloth" patternUnits="userSpaceOnUse" width="14" height="14">
+              <Pattern id={cloth} patternUnits="userSpaceOnUse" width="14" height="14">
                 <Rect width="14" height="14" fill="#FFFFFF" />
                 <Rect width="7" height="14" fill="#F08FAA" opacity="0.6" />
                 <Rect width="14" height="7" fill="#F08FAA" opacity="0.6" />
@@ -525,7 +529,7 @@ function Jar({ data, from, to, song }: { data: Extract<GiftData, { template: 'ta
               />
             ))}
             <Rect x="40" y="70" width="10" height="140" rx="5" fill="#FFFFFF" fillOpacity="0.7" />
-            <Path d="M22 52 Q105 30 188 52 L196 74 Q105 58 14 74 Z" fill="url(#cloth)" />
+            <Path d="M22 52 Q105 30 188 52 L196 74 Q105 58 14 74 Z" fill={`url(#${cloth})`} />
             <Rect x="34" y="56" width="142" height="10" rx="4" fill="#D9B98F" />
           </Svg>
           <View style={{ position: 'absolute', right: -6, top: 96, backgroundColor: '#FFFDF7', paddingHorizontal: 10, paddingVertical: 6, transform: [{ rotate: '10deg' }], shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, elevation: 2 }}>

@@ -153,6 +153,12 @@ describe('Nido en React Native', () => {
     await press('Vista previa');
     await waitFor(() => expect(screen.getAllByLabelText('Mantén pulsado el sello').length).toBeGreaterThan(0));
     await press('Enviar a Alex');
+    // Al enviarlo se abre el panel para compartirlo por enlace o QR
+    await waitFor(() => expect(screen.getByText('Enviar por WhatsApp')).toBeVisible());
+    await press('Ver código QR');
+    await waitFor(() => expect(screen.getByText('Imprímelo o enséñalo: al escanearlo se abre el regalo.')).toBeVisible());
+    await fireEvent.press(screen.getAllByLabelText('Cerrar').at(-1)!); // cierra el panel
+    await fireEvent.press(screen.getAllByLabelText('Cerrar').at(-1)!); // cierra el regalo
     await waitFor(() => expect(screen.getByText('Sin abrir todavía')).toBeVisible());
 
     // Alex la abre a los 3 s y devuelve unos vales a los 7 s
@@ -208,5 +214,25 @@ describe('recordatorios', () => {
     expect(nextNight(tarde, true).getDate()).toBe(4);
     expect(nextNight(new Date(2026, 10, 3, 22, 0), false).getDate()).toBe(4);
     expect(nextNight(tarde, false).getHours()).toBe(21);
+  });
+});
+
+describe('regalo abierto desde un enlace', () => {
+  it('se abre sin cuenta y muestra la escena', async () => {
+    const { encodeGiftLink } = jest.requireActual<typeof import('@/data/gift-link')>('@/data/gift-link');
+    useApp.getState().resetLocal();
+    useApp.setState({ hydrated: true, locale: null });
+    const url = encodeGiftLink({ v: 1, from: 'Samuel', to: 'Lucía', data: { template: 'galleta', message: 'Este año viajaremos a Japón' } }, 'https://nido.app/r');
+    await renderRouter('src/app', { initialUrl: `/r?g=${new URL(url).searchParams.get('g')}` });
+    await waitFor(() => expect(screen.getByText('SAMUEL → LUCÍA')).toBeVisible());
+    for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByLabelText('Toca la galleta para romperla'));
+    await waitFor(() => expect(screen.getByText('Este año viajaremos a Japón')).toBeVisible());
+    await press('Responder 💌');
+    await waitFor(() => expect(screen.getByText('Descargar Nido gratis')).toBeVisible());
+  });
+
+  it('un enlace roto muestra un aviso claro', async () => {
+    await renderRouter('src/app', { initialUrl: '/r?g=roto' });
+    await waitFor(() => expect(screen.getByText('Este enlace no funciona')).toBeVisible());
   });
 });

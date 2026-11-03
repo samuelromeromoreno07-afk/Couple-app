@@ -21,6 +21,16 @@ npm run lint
 - **Compilar Android en local:** `npx expo prebuild --platform android` y luego
   `cd android && ./gradlew assembleRelease`. La carpeta `android/` se genera y no se sube al repo.
 
+## Web de regalos (abrir un regalo con un enlace, sin la app)
+
+El regalo va codificado dentro del enlace (`/r?g=…`), así que no necesita servidor. La misma app,
+exportada para web, abre la escena a pantalla completa y al final invita a responder o descargar Nido.
+
+- Publicar en Vercel: importa la carpeta `mobile/` (ya trae `vercel.json`) y define
+  `EXPO_PUBLIC_GIFT_WEB_URL=https://tu-dominio/r` para que los enlaces apunten ahí.
+- Límites hasta conectar Supabase: las fotos que solo están en el móvil no viajan en el enlace,
+  y el aviso de "lo ha abierto" solo funciona dentro de la app.
+
 ## Qué está comprobado
 
 - `expo-doctor`: 20/20 comprobaciones.

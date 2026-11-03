@@ -102,6 +102,8 @@ function AppNavigator() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
         <Stack.Screen name="index" />
+        {/* Regalo abierto desde un enlace: público, sin cuenta */}
+        <Stack.Screen name="r" />
         {/* 1. Sin pareja: bienvenida, perfil, mascota o código */}
         <Stack.Protected guard={!coupleId}>
           <Stack.Screen name="welcome" />

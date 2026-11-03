@@ -97,8 +97,10 @@ export default function NewGift() {
   })();
 
   const send = async () => {
-    await publish({ type: 'gift_send', giftId: randomUUID(), data });
-    router.back();
+    const giftId = randomUUID();
+    await publish({ type: 'gift_send', giftId, data });
+    // Al enviarlo, se abre como lo verá tu pareja, con el panel para compartirlo
+    router.replace({ pathname: '/gift/[id]', params: { id: giftId, share: '1' } });
   };
 
   return (
