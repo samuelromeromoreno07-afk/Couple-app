@@ -4,11 +4,30 @@ App de Expo (React Native) para iPhone y Android. Ver el [README general](../REA
 
 ```bash
 npm install
-npm start          # abre Expo; pulsa "w" para web, o escanea el QR con Expo Go
-npm test           # tests de la lógica del juego
+npm start          # abre Expo; escanea el QR con Expo Go (o pulsa "w" para web)
+npm test           # lógica del juego (Vitest) + recorrido de la app en React Native (Jest)
 npm run typecheck
 npm run lint
 ```
+
+## Probar en el móvil
+
+- **Expo Go (lo más rápido):** instala Expo Go, ejecuta `npm start` y escanea el QR. El móvil y el
+  ordenador tienen que estar en la misma wifi.
+- **APK de Android para instalar o pasar a otros:** `npx eas-cli@latest build --profile preview --platform android`.
+  Al terminar, EAS da un enlace/QR para descargar el `.apk`.
+- **iPhone:** `npx eas-cli@latest build --profile preview --platform ios` (necesita cuenta de Apple
+  Developer) o `--profile development` para un dev client.
+- **Compilar Android en local:** `npx expo prebuild --platform android` y luego
+  `cd android && ./gradlew assembleRelease`. La carpeta `android/` se genera y no se sube al repo.
+
+## Qué está comprobado
+
+- `expo-doctor`: 20/20 comprobaciones.
+- `expo export --platform ios --platform android`: el código se empaqueta a bytecode Hermes para las dos plataformas.
+- Jest con `jest-expo` y el router real (`src/__tests__/app.test.tsx`): onboarding completo, unirse con código,
+  nacimiento, pregunta del día, cuidados, toques, Nosotros, un juego y cambio a inglés.
+- Vitest: 25 tests de la lógica del juego (`src/game/__tests__`).
 
 ## Estructura
 
