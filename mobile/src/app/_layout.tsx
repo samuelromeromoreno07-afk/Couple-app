@@ -1,0 +1,108 @@
+import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
+import { DarkTheme, DefaultTheme, router, ThemeProvider } from 'expo-router';
+import { Stack } from 'expo-router/stack';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { PartnerToast } from '@/components/partner-toast';
+import { useCouple, useSync } from '@/data/hooks';
+import { PHASE_HOME, phaseOf, type Phase } from '@/data/phase';
+import { useApp } from '@/data/store';
+import { useColors, useIsDark } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold, Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold });
+  const hydrated = useApp((s) => s.hydrated);
+  const ready = fontsLoaded && hydrated;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppNavigator />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function AppNavigator() {
+  useSync();
+  const c = useColors();
+  const dark = useIsDark();
+  const coupleId = useApp((s) => s.coupleId);
+  const hatchSeen = useApp((s) => s.hatchSeen);
+  const { paired } = useCouple();
+  const phase = phaseOf(coupleId, paired, hatchSeen);
+  const prevPhase = useRef<Phase>(phase);
+
+  // Al cambiar de fase (crear pareja, entrar la pareja, nacer la mascota, desemparejar)
+  // llevamos a cada uno a la pantalla que toca.
+  useEffect(() => {
+    const prev = prevPhase.current;
+    if (prev === phase) return;
+    prevPhase.current = phase;
+    // Esperamos un tick para que el Stack aplique antes los nuevos guards.
+    const id = setTimeout(() => {
+      if (prev === 'hatch' && phase === 'app') {
+        router.replace('/question');
+        // Prueba gratis justo después de emparejarse, cuando la ilusión está más alta.
+        router.push({ pathname: '/premium', params: { trial: '1' } });
+      } else {
+        router.replace(PHASE_HOME[phase]);
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  }, [phase]);
+
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: { ...base.colors, background: c.background, card: c.surface, text: c.text, primary: c.primary, border: c.border },
+  };
+
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
+        <Stack.Screen name="index" />
+        {/* 1. Sin pareja: bienvenida, perfil, mascota o código */}
+        <Stack.Protected guard={!coupleId}>
+          <Stack.Screen name="welcome" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="pet-choice" />
+          <Stack.Screen name="join" />
+        </Stack.Protected>
+
+        {/* 2. Pareja creada, esperando a que entre el otro: la mascota espera en el huevo */}
+        <Stack.Protected guard={!!coupleId && !paired}>
+          <Stack.Screen name="invite" />
+        </Stack.Protected>
+
+        {/* 3. Recién emparejados: nace la mascota */}
+        <Stack.Protected guard={paired && !hatchSeen}>
+          <Stack.Screen name="hatch" />
+        </Stack.Protected>
+
+        {/* 4. La app */}
+        <Stack.Protected guard={paired && hatchSeen}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="gift-letter" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+      </Stack>
+      {paired && hatchSeen ? <PartnerToast /> : null}
+    </ThemeProvider>
+  );
+}
